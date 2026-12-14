@@ -1,36 +1,18 @@
+// Usage: node makeAdmin.js user@example.com
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import User from './models/User.js';
-import connectDB from './config/db.js';
 
 dotenv.config();
-connectDB();
 
-const makeAdmin = async () => {
-  try {
-    // Find the first user (likely the creator) or a specific email if provided
-    const user = await User.findOne({ email: 'hasanboyleo97@gmail.com' }); // or whichever email the user uses
-    
-    if (user) {
-      user.role = 'admin';
-      await user.save();
-      console.log(`User ${user.email} is now an ADMIN!`);
-    } else {
-      // If specific email not found, just make the first craftsman an admin for testing
-      const firstUser = await User.findOne({});
-      if(firstUser) {
-        firstUser.role = 'admin';
-        await firstUser.save();
-        console.log(`User ${firstUser.email} is now an ADMIN!`);
-      } else {
-        console.log('No users found in database');
-      }
-    }
-    process.exit();
-  } catch (error) {
-    console.error(error);
-    process.exit(1);
-  }
-};
+const email = String(process.argv[2] || '').trim().toLowerCase();
+if (!email) {
+  console.error('Usage: node makeAdmin.js <email>');
+  process.exit(1);
+}
 
-makeAdmin();
+await mongoose.connect(process.env.MONGO_URI);
+const user = await User.findOneAndUpdate({ email }, { role: 'admin' }, { new: true });
+console.log(user ? `${user.email} is now an admin` : `No user with email ${email}`);
+await mongoose.disconnect();
+process.exit(user ? 0 : 1);

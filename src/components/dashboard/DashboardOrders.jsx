@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Eye, RefreshCw, Truck, CheckCircle2, XCircle, Clock, RotateCcw } from 'lucide-react';
-import { formatPrice, ORDER_STATUSES } from '../../data/constants';
+import { RefreshCw, Truck, CheckCircle2, XCircle, Clock, RotateCcw } from 'lucide-react';
+import { formatPrice } from '../../data/constants';
 
 const FILTERS = [
   { key: 'all',        label: 'Barchasi' },
@@ -18,7 +18,7 @@ const STATUS_META = {
   shipped:    { bg: '#ede9fe', color: '#5b21b6', label: 'Yuborildi',     icon: <Truck size={12}/> },
   delivered:  { bg: '#dcfce7', color: '#15803d', label: 'Yetkazildi',    icon: <CheckCircle2 size={12}/> },
   cancelled:  { bg: '#fee2e2', color: '#dc2626', label: 'Bekor qilindi', icon: <XCircle size={12}/> },
-  returned:   { bg: '#f3f4f6', color: '#374151', label: 'Qaytarildi',    icon: <RotateCcw size={12}/> },
+  returned:   { bg: 'var(--bg-tertiary)', color: '#374151', label: 'Qaytarildi',    icon: <RotateCcw size={12}/> },
 };
 
 export default function DashboardOrders({ orders, openOrderDetails }) {
@@ -50,8 +50,8 @@ export default function DashboardOrders({ orders, openOrderDetails }) {
             style={{
               padding: '6px 14px', borderRadius: 99, fontSize: 13, fontWeight: 500,
               border: '1.5px solid',
-              borderColor: filter === f.key ? '#c97a22' : '#e5e7eb',
-              background: filter === f.key ? '#c97a22' : '#fff',
+              borderColor: filter === f.key ? 'var(--brand-500)' : 'var(--border-light)',
+              background: filter === f.key ? 'var(--brand-500)' : '#fff',
               color: filter === f.key ? '#fff' : '#555',
               cursor: 'pointer', transition: 'all 0.15s',
               display: 'flex', alignItems: 'center', gap: 6,
@@ -59,7 +59,7 @@ export default function DashboardOrders({ orders, openOrderDetails }) {
           >
             {f.label}
             <span style={{
-              background: filter === f.key ? 'rgba(255,255,255,0.25)' : '#f3f4f6',
+              background: filter === f.key ? 'rgba(255,255,255,0.25)' : 'var(--bg-tertiary)',
               color: filter === f.key ? '#fff' : '#888',
               borderRadius: 99, fontSize: 11, fontWeight: 700,
               padding: '1px 6px', minWidth: 18, textAlign: 'center',

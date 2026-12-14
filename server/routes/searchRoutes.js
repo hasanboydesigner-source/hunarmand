@@ -4,33 +4,15 @@ import { GoogleGenAI } from '@google/genai';
 import Groq from 'groq-sdk';
 import Product from '../models/Product.js';
 import dotenv from 'dotenv';
+import { rateLimit } from '../middleware/rateLimit.js';
 dotenv.config();
 
 const router = express.Router();
 
-// Simple in-memory rate limiter
-const rateLimitMap = new Map();
-const rateLimiter = (req, res, next) => {
-  const ip = req.ip || req.connection.remoteAddress;
-  const now = Date.now();
-  const windowMs = 60 * 1000;
-  const maxRequests = 5;
-
-  if (!rateLimitMap.has(ip)) rateLimitMap.set(ip, []);
-  const timestamps = rateLimitMap.get(ip);
-  const recentTimestamps = timestamps.filter(time => now - time < windowMs);
-
-  if (recentTimestamps.length >= maxRequests) {
-    return res.status(429).json({ message: "Siz juda ko'p qidiruv qildingiz. Iltimos 1 daqiqa kuting." });
-  }
-
-  recentTimestamps.push(now);
-  rateLimitMap.set(ip, recentTimestamps);
-  next();
-};
+const rateLimiter = rateLimit({ windowMs: 60_000, max: 5, message: "Siz juda ko'p qidiruv qildingiz. Iltimos 1 daqiqa kuting." });
 
 const storage = multer.memoryStorage();
-const upload = multer({ storage: storage });
+const upload = multer({ storage: storage, limits: { fileSize: 6 * 1024 * 1024 } });
 
 // Helper: try to get AI response from Groq or Gemini
 async function callAI({ systemPrompt, userMessage, imageBase64, imageMimeType }) {

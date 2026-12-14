@@ -120,7 +120,7 @@ export default function DashboardOverview({ products = [], orders = [], reviews 
       unit: 'ta',
       icon: <Package size={18}/>,
       delta: activeProductsCount > 0 ? '+1' : '0',
-      iconBg: '#fff8f0', iconColor: '#c97a22',
+      iconBg: 'var(--brand-50)', iconColor: 'var(--brand-500)',
     },
     {
       label: 'REYTING',
@@ -149,12 +149,12 @@ export default function DashboardOverview({ products = [], orders = [], reviews 
           {showNotifications && (
             <div style={{ 
               position: 'absolute', top: '100%', right: 0, marginTop: 8, width: 320, 
-              background: '#fff', borderRadius: 12, boxShadow: '0 10px 40px rgba(0,0,0,0.1)', 
+              background: 'var(--bg-primary)', borderRadius: 12, boxShadow: '0 10px 40px rgba(0,0,0,0.1)', 
               border: '1px solid #eee', zIndex: 50, padding: 16 
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f0f0f0', paddingBottom: 10, marginBottom: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--bg-tertiary)', paddingBottom: 10, marginBottom: 10 }}>
                 <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Bildirishnomalar</h3>
-                <span style={{ fontSize: 11, background: '#f3f4f6', padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>{notifications.length} ta yangi</span>
+                <span style={{ fontSize: 11, background: 'var(--bg-tertiary)', padding: '2px 8px', borderRadius: 10, fontWeight: 600 }}>{notifications.length} ta yangi</span>
               </div>
               
               {notifications.length === 0 ? (
@@ -166,8 +166,8 @@ export default function DashboardOverview({ products = [], orders = [], reviews 
                   {notifications.map((n, i) => (
                     <div key={n.id || i} style={{ display: 'flex', gap: 12, padding: 10, borderRadius: 8, background: '#f9f9f9', alignItems: 'flex-start' }}>
                       <div style={{ 
-                        background: n.type === 'order' ? '#dcfce7' : n.type === 'review' ? '#fef9c3' : '#fff8f0', 
-                        color: n.type === 'order' ? '#15803d' : n.type === 'review' ? '#b45309' : '#c97a22', 
+                        background: n.type === 'order' ? '#dcfce7' : n.type === 'review' ? '#fef9c3' : 'var(--brand-50)', 
+                        color: n.type === 'order' ? '#15803d' : n.type === 'review' ? '#b45309' : 'var(--brand-500)', 
                         padding: 8, borderRadius: 50, display: 'flex' 
                       }}>
                         {n.icon}
@@ -221,18 +221,18 @@ export default function DashboardOverview({ products = [], orders = [], reviews 
             <AreaChart data={salesData} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#c97a22" stopOpacity={0.25}/>
-                  <stop offset="95%" stopColor="#c97a22" stopOpacity={0}/>
+                  <stop offset="5%"  stopColor="var(--brand-500)" stopOpacity={0.25}/>
+                  <stop offset="95%" stopColor="var(--brand-500)" stopOpacity={0}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0"/>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--bg-tertiary)"/>
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#aaa' }} dy={8}/>
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#aaa' }} tickFormatter={v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v} dx={-5}/>
               <Tooltip
                 contentStyle={{ borderRadius: 10, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', fontSize: 13 }}
                 formatter={v => [formatPrice(v), 'Daromad']}
               />
-              <Area type="monotone" dataKey="revenue" stroke="#c97a22" strokeWidth={2.5} fill="url(#revGrad)"/>
+              <Area type="monotone" dataKey="revenue" stroke="var(--brand-500)" strokeWidth={2.5} fill="url(#revGrad)"/>
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -244,14 +244,14 @@ export default function DashboardOverview({ products = [], orders = [], reviews 
           </div>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={salesData} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0"/>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--bg-tertiary)"/>
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#aaa' }} dy={8}/>
               <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#aaa' }} dx={-5} allowDecimals={false}/>
               <Tooltip
                 contentStyle={{ borderRadius: 10, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', fontSize: 13 }}
                 formatter={v => [v, 'Buyurtmalar']}
               />
-              <Bar dataKey="orders" fill="#c97a22" radius={[4,4,0,0]}/>
+              <Bar dataKey="orders" fill="var(--brand-500)" radius={[4,4,0,0]}/>
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -35,3 +35,8 @@ server/checkAdmin.js
 server/drop.js
 syncSold.js
 server/syncSales.js
+
+# Local AI test scripts
+server/test_*.js
+!.env.example
+!server/.env.example

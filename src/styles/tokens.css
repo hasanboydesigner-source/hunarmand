@@ -1,0 +1,339 @@
+/* ─────────────────────────────────────────────────────────────
+   E-Hunarmand design tokens
+   Palette drawn from the crafts themselves:
+   ganch  – carved plaster walls (background)
+   siyoh  – ink of the khattot (text)
+   lojuvard – Rishton cobalt glaze (primary)
+   firuza – Samarkand dome tile (secondary)
+   anor   – suzani pomegranate red (accent)
+   zar    – zardo'zi gold thread (ratings, trust)
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --ganch: #f3f4ef;
+  --ganch-2: #e9ebe3;
+  --ganch-3: #dcdfd4;
+  --siyoh: #16213e;
+  --siyoh-2: #45506b;
+  --siyoh-3: #747d93;
+  --lojuvard: #1f4fa3;
+  --lojuvard-deep: #163a7a;
+  --lojuvard-soft: #dfe7f5;
+  --firuza: #17847f;
+  --firuza-soft: #d9efec;
+  --anor: #b02a43;
+  --anor-soft: #f6dfe3;
+  --zar: #b8872a;
+  --zar-soft: #f4ead3;
+
+  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Legacy scale names kept so existing components inherit the new palette */
+  --brand-50: #eef3fb;
+  --brand-100: #dfe7f5;
+  --brand-200: #bccdeb;
+  --brand-300: #8eaad9;
+  --brand-400: #4f78c2;
+  --brand-500: #1f4fa3;
+  --brand-600: #1a4590;
+  --brand-700: #163a7a;
+  --brand-800: #122f63;
+  --brand-900: #0e244c;
+
+  --gray-50: #f7f8f4;
+  --gray-100: #eef0ea;
+  --gray-200: #e1e4da;
+  --gray-300: #c9cdc0;
+  --gray-400: #9aa1ae;
+  --gray-500: #747d93;
+  --gray-600: #56607a;
+  --gray-700: #3c4662;
+  --gray-800: #262f4b;
+  --gray-900: #16213e;
+
+  --success: #17847f;
+  --success-light: #d9efec;
+  --warning: #b8872a;
+  --warning-light: #f4ead3;
+  --error: #b02a43;
+  --error-light: #f6dfe3;
+  --info: #1f4fa3;
+  --info-light: #dfe7f5;
+
+  --bg-primary: #fbfbf8;
+  --bg-secondary: var(--ganch);
+  --bg-tertiary: var(--ganch-2);
+  --text-primary: var(--siyoh);
+  --text-secondary: var(--siyoh-2);
+  --text-muted: var(--siyoh-3);
+  --text-inverse: #ffffff;
+  --border-light: #e1e4da;
+  --border-medium: #c9cdc0;
+  --border: var(--border-light);
+
+  --shadow-sm: 0 1px 2px rgba(22, 33, 62, 0.06);
+  --shadow-md: 0 4px 14px -4px rgba(22, 33, 62, 0.14);
+  --shadow-lg: 0 14px 34px -12px rgba(22, 33, 62, 0.22);
+  --shadow-xl: 0 24px 60px -20px rgba(22, 33, 62, 0.3);
+  --shadow-brand: 0 12px 30px -10px rgba(31, 79, 163, 0.45);
+
+  /* Radii follow hierarchy: controls are soft, media is arched, surfaces are nearly square */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  --max-width: 1320px;
+  --header-height: 72px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* Ravoq: the keel arch of Central Asian portals, used as an image mask */
+  --ravoq: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V52C0 26 26 14 50 0c24 14 50 26 50 52v88z'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0c1430;
+  --bg-secondary: #111b3b;
+  --bg-tertiary: #18254a;
+  --ganch: #111b3b;
+  --ganch-2: #18254a;
+  --ganch-3: #22305a;
+  --text-primary: #eef0e8;
+  --text-secondary: #c3c9d8;
+  --text-muted: #8a93ab;
+  --siyoh: #eef0e8;
+  --siyoh-2: #c3c9d8;
+  --siyoh-3: #8a93ab;
+  --border-light: #22305a;
+  --border-medium: #2e3d6b;
+  --lojuvard: #6d97e6;
+  --lojuvard-deep: #8fb0ee;
+  --lojuvard-soft: #1b2b57;
+  --firuza: #4fbdb5;
+  --firuza-soft: #133a40;
+  --anor: #e0627a;
+  --anor-soft: #3a1a2a;
+  --zar: #dcb25a;
+  --zar-soft: #3a3020;
+  --brand-50: #152044;
+  --brand-100: #1b2b57;
+  --brand-500: #6d97e6;
+  --brand-600: #85a8ec;
+  --brand-700: #a3bff2;
+  --gray-50: #111b3b;
+  --gray-100: #18254a;
+  --gray-200: #22305a;
+  --gray-300: #2e3d6b;
+  --success-light: #133a40;
+  --warning-light: #3a3020;
+  --error-light: #3a1a2a;
+  --info-light: #1b2b57;
+  --shadow-md: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 14px 34px -12px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* ─── Reset & base ─────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  font-feature-settings: "ss01";
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h4, h5, h6 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+p { text-wrap: pretty; }
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+input, textarea, select { font: inherit; color: inherit; }
+
+::selection { background: var(--lojuvard); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--lojuvard);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 99px; border: 2px solid var(--bg-primary); }
+::-webkit-scrollbar-thumb:hover { background: var(--lojuvard); }
+
+/* ─── Layout ───────────────────────────────────────────────── */
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+.section { padding: clamp(56px, 8vw, 104px) 0; }
+.section-sm { padding: clamp(32px, 5vw, 56px) 0; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Arched media frame */
+.ravoq {
+  -webkit-mask: var(--ravoq) center / 100% 100% no-repeat;
+  mask: var(--ravoq) center / 100% 100% no-repeat;
+}
+
+/* Abr (ikat) band: the one ornamental device, used sparingly as a seam between zones */
+.abr-band {
+  height: 14px;
+  background:
+    repeating-linear-gradient(90deg,
+      var(--lojuvard) 0 22px,
+      transparent 22px 30px,
+      var(--anor) 30px 40px,
+      transparent 40px 46px,
+      var(--zar) 46px 52px,
+      transparent 52px 60px,
+      var(--firuza) 60px 76px,
+      transparent 76px 84px);
+  -webkit-mask: repeating-linear-gradient(0deg, #000 0 3px, rgba(0,0,0,.55) 3px 4px, #000 4px 7px);
+  mask: repeating-linear-gradient(0deg, #000 0 3px, rgba(0,0,0,.55) 3px 4px, #000 4px 7px);
+  filter: blur(0.4px);
+  opacity: 0.9;
+}
+
+/* ─── Icon helpers ─────────────────────────────────────────── */
+.cat-icon-lg { display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1; }
+.cat-icon-lg svg { width: 24px; height: 24px; }
+.cat-icon-sm { display: inline-flex; align-items: center; vertical-align: middle; font-size: 15px; line-height: 1; margin-right: 2px; }
+.cat-icon-sm svg { width: 15px; height: 15px; }
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+
+/* ─── Buttons ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-busy="true"] { opacity: 0.6; cursor: not-allowed; }
+
+.btn-primary { background: var(--lojuvard); color: #fff; }
+.btn-primary:hover { background: var(--lojuvard-deep); color: #fff; }
+[data-theme="dark"] .btn-primary { color: #0c1430; }
+
+.btn-secondary { background: var(--siyoh); color: var(--bg-primary); }
+.btn-secondary:hover { background: var(--lojuvard-deep); color: #fff; }
+
+.btn-outline { background: transparent; color: var(--text-primary); border-color: var(--border-medium); }
+.btn-outline:hover { border-color: var(--lojuvard); color: var(--lojuvard); }
+
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+.btn-accent { background: var(--anor); color: #fff; }
+.btn-accent:hover { filter: brightness(0.92); }
+
+
+/* ─── Route fallback & 404 ─────────────────────────────────── */
+.page-fallback {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}
+.page-fallback span {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--lojuvard-soft);
+  border-top-color: var(--lojuvard);
+  animation: spin 0.8s linear infinite;
+}
+
+.not-found-inner {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 64px;
+}
+.not-found-arch {
+  display: grid;
+  place-items: end center;
+  width: 120px;
+  aspect-ratio: 5 / 7;
+  padding-bottom: 22px;
+  background: var(--lojuvard);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+.not-found h1 { font-size: clamp(28px, 4vw, 44px); max-width: 18ch; }
+.not-found p { color: var(--text-secondary); max-width: 46ch; font-size: 17px; }
+.not-found-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }

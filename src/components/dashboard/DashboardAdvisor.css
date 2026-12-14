@@ -5,7 +5,7 @@
   text-align: center;
   padding: 40px 20px;
   background: linear-gradient(145deg, #ffffff, #fcfcfc);
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--bg-tertiary);
 }
 .advisor-icon-wrapper {
   width: 64px;
@@ -42,8 +42,8 @@
 }
 .advisor-result {
   margin-top: 24px;
-  background: #fff;
-  border: 1px solid #e5e5e5;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
   border-left: 4px solid #16a34a;
   padding: 30px;
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState, useMemo, useEffect } from 'react';
 import { MOCK_CRAFTSMEN, CATEGORIES, REGIONS, API_URL } from '../data/constants';
-import { Search, MapPin, Star, Sparkles, ShieldCheck, Users } from 'lucide-react';
+import { Search, MapPin, Star, ShieldCheck, Users } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -63,11 +63,11 @@ export default function CraftsmenList() {
             return {
               ...c,
               coverImage: theirProduct?.image || c.coverImage || mock?.coverImage || coverImageFallback,
-              rating: c.rating || mock?.rating || 4.8,
-              reviewCount: c.reviewCount || mock?.reviewCount || 15,
+              rating: c.rating || 0,
+              reviewCount: c.reviewCount || 0,
               totalSales: totalSales,
               yearsExp: c.yearsExp || 0,
-              responseTime: c.responseTime || mock?.responseTime || '< 2 soat',
+              responseTime: c.responseTime || null,
               totalProducts: totalProducts,
             };
           });
@@ -135,7 +135,7 @@ export default function CraftsmenList() {
               width: '80px',
               height: '80px',
               background: 'var(--brand-50, #fdf6ee)',
-              color: 'var(--brand-500, #d4822a)',
+              color: 'var(--brand-500, var(--brand-500))',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -167,7 +167,7 @@ export default function CraftsmenList() {
                   <h3>{c.shopName || c.name}</h3>
                   <div className="craftsman-meta">
                     <span><MapPin size={12} /> {c.region}</span>
-                    <span><Star size={12} fill="#f59e0b" color="#f59e0b" /> {Number(c.rating || 0).toFixed(1)} ({c.reviewCount} {t('craftsmen_page.reviews')})</span>
+                    <span><Star size={12} fill="var(--zar)" color="var(--zar)" /> {Number(c.rating || 0).toFixed(1)} ({c.reviewCount} {t('craftsmen_page.reviews')})</span>
                   </div>
                   <div className="craftsman-specialty">
                     <CategoryIcon name={CATEGORIES.find(cat => cat.id === (c.specialty || c.category))?.icon} size={14} />

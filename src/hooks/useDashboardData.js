@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { ORDER_STATUSES, API_URL } from '../data/constants';
 
-const MOCK_ORDERS = [];
 
-const MOCK_MESSAGES = [];
 
 export function useDashboardData(user, addToast, updateUser) {
   const [allProducts, setAllProducts] = useState([]);
@@ -15,7 +13,7 @@ export function useDashboardData(user, addToast, updateUser) {
   useEffect(() => {
     const fetchInitData = async () => {
       try {
-        const prodRes = await axios.get(`${API_URL}/products`);
+        const prodRes = await axios.get(`${API_URL}/products/mine`);
         setAllProducts(prodRes.data);
 
         if (user?.id) {
@@ -43,7 +41,8 @@ export function useDashboardData(user, addToast, updateUser) {
     };
 
     fetchMessages();
-    const interval = setInterval(fetchMessages, 5000);
+    // Poll only while the tab is visible.
+    const interval = setInterval(() => { if (!document.hidden) fetchMessages(); }, 15000);
     return () => clearInterval(interval);
   }, [user]);
 
@@ -173,12 +172,9 @@ export function useDashboardData(user, addToast, updateUser) {
         setAllProducts(updated);
         addToast("Mahsulot muvaffaqiyatli tahrirlandi!", 'success');
       } else {
-        const { data } = await axios.post(`${API_URL}/products`, {
-          ...payload,
-          craftsmanId: user?.id
-        });
+        const { data } = await axios.post(`${API_URL}/products`, payload);
         setAllProducts([data, ...allProducts]);
-        addToast("Yangi mahsulot API orqali muvaffaqiyatli qo'shildi!", 'success');
+        addToast("Mahsulot qo'shildi. Moderatsiyadan so'ng tasdiqlanadi", 'success');
       }
       return true;
     } catch (err) {
@@ -193,11 +189,9 @@ export function useDashboardData(user, addToast, updateUser) {
       try {
         await axios.delete(`${API_URL}/products/${id}`);
         setAllProducts(allProducts.filter(p => p._id !== id && p.id !== id));
-        addToast("Mahsulot API orqali o'chirildi!", 'info');
+        addToast("Mahsulot o'chirildi", 'info');
       } catch (err) {
-        addToast("O'chirishda xatolik yuz berdi (MOCK bo'lishi mumkin)", 'error');
-        // Fallback for mock data deletion
-        setAllProducts(allProducts.filter(p => p._id !== id && p.id !== id));
+        addToast(err.response?.data?.message || "Mahsulotni o'chirib bo'lmadi", 'error');
       }
     }
   };
@@ -269,7 +263,6 @@ export function useDashboardData(user, addToast, updateUser) {
     if (user?.id) {
       try {
         await axios.put(`${API_URL}/auth/profile`, {
-          userId: user.id,
           name: newProfile.name,
           email: newProfile.email,
           phone: newProfile.phone,
@@ -280,7 +273,7 @@ export function useDashboardData(user, addToast, updateUser) {
           whatsapp: newProfile.whatsapp,
           yearsExp: newProfile.yearsExp
         });
-        addToast("Profil API orqali yangilandi!", 'success');
+        addToast("Profil saqlandi", 'success');
       } catch (err) {
         addToast("Xatolik: " + (err.response?.data?.message || err.message), 'error');
       }

@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Star, ThumbsUp, MessageSquare, CheckCircle2, CornerDownRight } from 'lucide-react';
 
-const MOCK_REVIEWS = [];
 
 function Stars({ rating }) {
   return (
     <div style={{ display: 'flex', gap: 2 }}>
       {[1,2,3,4,5].map(i => (
-        <Star key={i} size={14} fill={i <= rating ? '#f59e0b' : 'transparent'} color={i <= rating ? '#f59e0b' : '#d1d5db'}/>
+        <Star key={i} size={14} fill={i <= rating ? 'var(--zar)' : 'transparent'} color={i <= rating ? 'var(--zar)' : '#d1d5db'}/>
       ))}
     </div>
   );
@@ -37,7 +36,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <h1 style={{ fontSize: 26, fontWeight: 700, color: '#111', margin: 0, letterSpacing: '-0.4px' }}>Sharhlar</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#666' }}>
-          <Star size={15} fill="#f59e0b" color="#f59e0b"/>
+          <Star size={15} fill="var(--zar)" color="var(--zar)"/>
           <strong style={{ color: '#111' }}>{avg}</strong>
           <span>o'rtacha reyting · {reviews.length} ta sharh</span>
         </div>
@@ -47,7 +46,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
         {reviews.length > 0 ? (
           reviews.map((r, idx) => (
             <div key={r._id || r.id || `review-${idx}`} style={{
-              background: '#fff', border: '1px solid #ebebeb',
+              background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
               borderRadius: 14, padding: '18px 20px',
             }}>
               {/* Top row */}
@@ -56,7 +55,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
                   {/* Avatar */}
                   <div style={{
                     width: 36, height: 36, borderRadius: 10,
-                    background: '#f0f0f0', color: '#333',
+                    background: 'var(--bg-tertiary)', color: '#333',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontWeight: 700, fontSize: 14, flexShrink: 0
                   }}>
@@ -91,13 +90,13 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
               {r.reply && (
                 <div style={{ 
                   marginTop: 12, padding: '10px 14px', 
-                  background: '#fff8f0', borderRadius: 8, 
-                  borderLeft: '3px solid #c97a22',
+                  background: 'var(--brand-50)', borderRadius: 8, 
+                  borderLeft: '3px solid var(--brand-500)',
                   display: 'flex', gap: 8
                 }}>
-                  <CornerDownRight size={16} color="#c97a22" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <CornerDownRight size={16} color="var(--brand-500)" style={{ flexShrink: 0, marginTop: 2 }} />
                   <div>
-                    <strong style={{ fontSize: 13, color: '#c97a22', display: 'block', marginBottom: 2 }}>Sizning javobingiz:</strong>
+                    <strong style={{ fontSize: 13, color: 'var(--brand-500)', display: 'block', marginBottom: 2 }}>Sizning javobingiz:</strong>
                     <p style={{ fontSize: 13, color: '#555', margin: 0, lineHeight: 1.5 }}>{r.reply}</p>
                   </div>
                 </div>
@@ -106,10 +105,10 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
               {/* Footer */}
               <div style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                marginTop: 14, paddingTop: 12, borderTop: '1px solid #f0f0f0'
+                marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--bg-tertiary)'
               }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#888' }}>
-                  <ThumbsUp size={13} color="#c97a22"/> {r.helpful || 0} ta foydali
+                  <ThumbsUp size={13} color="var(--brand-500)"/> {r.helpful || 0} ta foydali
                 </span>
                 
                 {!r.reply && (
@@ -118,7 +117,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 6,
                       padding: '6px 14px', borderRadius: 8,
-                      border: '1.5px solid #ebebeb', background: replyingTo === (r._id || r.id) ? '#f9f9f9' : '#fff',
+                      border: '1.5px solid var(--border-light)', background: replyingTo === (r._id || r.id) ? '#f9f9f9' : '#fff',
                       fontSize: 12.5, fontWeight: 500, color: '#555',
                       cursor: 'pointer', transition: 'all 0.15s'
                     }}
@@ -136,7 +135,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Mijozga javob yozing..."
                     style={{
-                      flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #ebebeb',
+                      flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid var(--border-light)',
                       fontSize: 13.5, resize: 'vertical', minHeight: 60, outline: 'none', fontFamily: 'inherit'
                     }}
                   />
@@ -144,7 +143,7 @@ export default function DashboardReviews({ reviews = [], handleReplyReview }) {
                     onClick={() => onSubmitReply(r)}
                     disabled={isSubmitting || !replyText.trim()}
                     style={{
-                      padding: '8px 16px', background: '#c97a22', color: '#fff',
+                      padding: '8px 16px', background: 'var(--brand-500)', color: '#fff',
                       border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600,
                       cursor: isSubmitting || !replyText.trim() ? 'not-allowed' : 'pointer',
                       opacity: isSubmitting || !replyText.trim() ? 0.7 : 1,

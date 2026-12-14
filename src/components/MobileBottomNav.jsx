@@ -1,46 +1,41 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, Search, ShoppingCart, User } from 'lucide-react';
-import { useAuthStore, useCartStore } from '../store/useStore';
+import { Home, LayoutGrid, Heart, ShoppingBag, User } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAuthStore, useCartStore, useWishlistStore } from '../store/useStore';
 import './MobileBottomNav.css';
 
 export default function MobileBottomNav() {
-  const { user } = useAuthStore();
-  const cartItems = useCartStore(state => state.items) || [];
-  const location = useLocation();
+  const { t } = useTranslation();
+  const { user, isAuthenticated } = useAuthStore();
+  const cartCount = useCartStore((s) => s.items.reduce((a, i) => a + (i.quantity || 1), 0));
+  const wishCount = useWishlistStore((s) => s.items.length);
+  const { pathname } = useLocation();
 
-  // If user is not logged in or is on dashboard/admin, hide the nav
-  if (!user || location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/admin')) {
-    return null;
-  }
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin')) return null;
 
-  const cartItemCount = cartItems.reduce((acc, item) => acc + (item.quantity || 1), 0);
+  const profileTo = !isAuthenticated
+    ? '/auth/login'
+    : user?.role === 'craftsman' ? '/dashboard' : '/profile';
+
+  const items = [
+    { to: '/', end: true, icon: Home, label: t('nav.home') },
+    { to: '/products', icon: LayoutGrid, label: t('nav.products') },
+    { to: '/wishlist', icon: Heart, label: t('mobile_nav.wishlist'), badge: wishCount },
+    { to: '/cart', icon: ShoppingBag, label: t('nav.cart'), badge: cartCount },
+    { to: profileTo, icon: User, label: isAuthenticated ? t('nav.profile') : t('nav.login') },
+  ];
 
   return (
-    <div className="mobile-bottom-nav">
-      <div className="bottom-nav-container">
-        <NavLink to="/" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <Home size={22} />
-          <span>Asosiy</span>
+    <nav className="mobile-bottom-nav" aria-label={t('mobile_nav.label')}>
+      {items.map(({ to, end, icon: Icon, label, badge }) => (
+        <NavLink key={label} to={to} end={end} className={({ isActive }) => `mbn-item ${isActive ? 'active' : ''}`}>
+          <span className="mbn-icon">
+            <Icon size={22} strokeWidth={1.8} />
+            {badge > 0 && <span className="mbn-badge">{badge > 99 ? '99+' : badge}</span>}
+          </span>
+          <span className="mbn-label">{label}</span>
         </NavLink>
-        
-        <NavLink to="/products" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <Search size={22} />
-          <span>Qidiruv</span>
-        </NavLink>
-        
-        <NavLink to="/cart" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <div className="nav-icon-badge-wrap">
-            <ShoppingCart size={22} />
-            {cartItemCount > 0 && <span className="nav-badge">{cartItemCount}</span>}
-          </div>
-          <span>Savatcha</span>
-        </NavLink>
-        
-        <NavLink to="/profile" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <User size={22} />
-          <span>Profil</span>
-        </NavLink>
-      </div>
-    </div>
+      ))}
+    </nav>
   );
 }

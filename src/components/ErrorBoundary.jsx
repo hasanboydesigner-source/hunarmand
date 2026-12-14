@@ -39,17 +39,17 @@ class ErrorBoundary extends React.Component {
           fontFamily: 'system-ui, sans-serif',
           textAlign: 'center',
           padding: '20px',
-          background: '#f9fafb'
+          background: 'var(--bg-secondary)'
         }}>
           <div style={{ 
-            background: '#fff', 
+            background: 'var(--bg-primary)', 
             padding: '40px', 
             borderRadius: '16px', 
             boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
             maxWidth: '500px'
           }}>
             <h2 style={{ color: '#ef4444', marginBottom: '15px' }}>Saytda xatolik yuz berdi</h2>
-            <p style={{ color: '#6b7280', marginBottom: '10px', lineHeight: '1.6' }}>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '10px', lineHeight: '1.6' }}>
               Keçirasiz, brauzer xotirasidagi eski ma'lumotlar tufayli nosozlik kelib chiqdi. 
               Saytni qayta ishga tushirish uchun quyidagi tugmani bosing.
             </p>
@@ -63,7 +63,7 @@ class ErrorBoundary extends React.Component {
                 window.location.replace('/');
               }}
               style={{ 
-                background: '#c97a22', 
+                background: 'var(--brand-500)', 
                 color: '#fff', 
                 border: 'none', 
                 padding: '12px 24px', 
@@ -74,7 +74,7 @@ class ErrorBoundary extends React.Component {
                 transition: 'background 0.2s'
               }}
               onMouseOver={(e) => e.target.style.background = '#b46d1e'}
-              onMouseOut={(e) => e.target.style.background = '#c97a22'}
+              onMouseOut={(e) => e.target.style.background = 'var(--brand-500)'}
             >
               Sahifani yangilash va tozalash
             </button>

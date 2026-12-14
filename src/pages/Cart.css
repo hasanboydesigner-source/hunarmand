@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 26px;
   font-weight: 700;
   margin: 0;
@@ -221,7 +221,7 @@
   top: calc(var(--header-height) + 20px);
 }
 .cart-summary h3 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   margin-bottom: 20px;
 }

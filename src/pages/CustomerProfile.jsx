@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/useStore';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { API_URL, ORDER_STATUSES } from '../data/constants';
+import { API_URL } from '../data/constants';
 import { toast } from 'react-toastify';
 import { User, Package, Settings, LogOut, Clock, Check, Truck, XCircle, MessageSquare, Send, ShieldCheck } from 'lucide-react';
 import { BounceLoader } from 'react-spinners';
@@ -91,10 +91,7 @@ export default function CustomerProfilePage() {
     e.preventDefault();
     setIsSaving(true);
     try {
-      await axios.put(`${API_URL}/auth/profile`, {
-        userId: user.id,
-        ...profile
-      });
+      await axios.put(`${API_URL}/auth/profile`, profile);
       updateUser({ name: profile.name, email: profile.email });
       cachedProfile = { ...cachedProfile, ...profile };
       toast.success("Profil muvaffaqiyatli yangilandi!");
@@ -144,8 +141,8 @@ export default function CustomerProfilePage() {
   if (isLoading) {
     return (
       <div className="page-with-header" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', flexDirection: 'column', gap: '16px' }}>
-        <BounceLoader color="#d4822a" size={45} />
-        <span style={{ fontFamily: 'Italiana, serif', fontSize: '18px', color: 'var(--text-primary)' }}>Yuklanmoqda...</span>
+        <BounceLoader color="var(--brand-500)" size={45} />
+        <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--text-primary)' }}>Yuklanmoqda...</span>
       </div>
     );
   }
@@ -276,7 +273,7 @@ export default function CustomerProfilePage() {
                                     onClick={() => navigate(`/verify/${cert.certificateId}`)}
                                     style={{
                                       display: 'flex', alignItems: 'center', gap: '4px',
-                                      background: 'rgba(201, 122, 34, 0.1)', color: '#c97a22',
+                                      background: 'rgba(201, 122, 34, 0.1)', color: 'var(--brand-500)',
                                       border: '1px solid rgba(201, 122, 34, 0.2)', padding: '4px 10px',
                                       borderRadius: '4px', fontSize: '12px', fontWeight: '500', cursor: 'pointer'
                                     }}
@@ -304,7 +301,7 @@ export default function CustomerProfilePage() {
             <div className={`cp-tab-pane ${activeTab === 'messages' ? 'active' : ''}`}>
               <h2>Xabarlarim</h2>
               <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: 14, minHeight: '500px' }}>
-                <div style={{ background: '#fff', border: '1px solid #ebebeb', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 14, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                   {(() => {
                     const threads = {};
                     messages.forEach(m => {
@@ -347,13 +344,13 @@ export default function CustomerProfilePage() {
                         }}
                         style={{
                           display: 'flex', alignItems: 'center', gap: 10,
-                          padding: '13px 14px', borderBottom: '1px solid #f5f5f5',
-                          background: activeChat?.id === t.id ? '#fff8f0' : 'transparent',
+                          padding: '13px 14px', borderBottom: '1px solid var(--bg-tertiary)',
+                          background: activeChat?.id === t.id ? 'var(--brand-50)' : 'transparent',
                           textAlign: 'left', width: '100%', border: 'none',
                           cursor: 'pointer', transition: 'background 0.15s',
                         }}
                       >
-                        <div style={{ width: 36, height: 36, borderRadius: 10, background: '#f5f4f2', color: '#c97a22', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>
+                        <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--bg-tertiary)', color: 'var(--brand-500)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>
                           {t.initial}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -369,10 +366,10 @@ export default function CustomerProfilePage() {
                   })()}
                 </div>
 
-                <div style={{ background: '#fff', border: '1px solid #ebebeb', borderRadius: 14, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                <div style={{ background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 14, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                   {activeChat ? (
                     <>
-                      <div style={{ padding: '14px 18px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--bg-tertiary)', display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div style={{ width: 34, height: 34, borderRadius: 9, background: '#dcfce7', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>
                           {activeChat.initial}
                         </div>
@@ -387,7 +384,7 @@ export default function CustomerProfilePage() {
                           <div key={i} style={{ alignSelf: msg.from ? 'flex-start' : 'flex-end', maxWidth: '75%' }}>
                             <div style={{
                               padding: '10px 14px', borderRadius: msg.from ? '4px 12px 12px 12px' : '12px 4px 12px 12px',
-                              background: msg.from ? '#f5f4f2' : '#c97a22',
+                              background: msg.from ? 'var(--bg-tertiary)' : 'var(--brand-500)',
                               color: msg.from ? '#111' : '#fff',
                               fontSize: 13.5, lineHeight: 1.55
                             }}>
@@ -398,19 +395,19 @@ export default function CustomerProfilePage() {
                         ))}
                       </div>
 
-                      <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderTop: '1px solid #f0f0f0' }}>
+                      <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--bg-tertiary)' }}>
                         <input
                           className="chat-input"
                           placeholder="Xabar yozing..."
                           value={replyText}
                           onChange={e => setReplyText(e.target.value)}
                           onKeyDown={e => e.key === 'Enter' && handleSendCustomerReply(activeChat.id)}
-                          style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', border: '1px solid #ebebeb', outline: 'none' }}
+                          style={{ flex: 1, padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-light)', outline: 'none' }}
                         />
                         <button
                           onClick={() => handleSendCustomerReply(activeChat.id)}
                           disabled={!replyText.trim()}
-                          style={{ background: '#c97a22', color: '#fff', border: 'none', borderRadius: '8px', padding: '0 16px', cursor: replyText.trim() ? 'pointer' : 'not-allowed', opacity: replyText.trim() ? 1 : 0.6 }}
+                          style={{ background: 'var(--brand-500)', color: '#fff', border: 'none', borderRadius: '8px', padding: '0 16px', cursor: replyText.trim() ? 'pointer' : 'not-allowed', opacity: replyText.trim() ? 1 : 0.6 }}
                         >
                           <Send size={16}/>
                         </button>

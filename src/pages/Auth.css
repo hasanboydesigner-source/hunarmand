@@ -147,7 +147,7 @@
 }
 
 .auth-form h2 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 22px;
   margin-bottom: 6px;
 }
@@ -493,7 +493,7 @@
 
 /* ── Modal Header Polish ── */
 .modal-header h3 {
-  font-family: "Space Grotesk", "Montserrat", sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);

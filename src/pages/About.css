@@ -195,7 +195,7 @@
     transform 0.2s;
 }
 .about-value-card:hover {
-  box-shadow: 4px 4px 0 #e1e1e1;
+  box-shadow: 4px 4px 0 var(--border-light);
 }
 .about-value-icon {
   width: 52px;
@@ -243,7 +243,7 @@
   max-width: 260px;
 }
 .about-team-card:hover {
-  box-shadow: 4px 4px 0 #e1e1e1;
+  box-shadow: 4px 4px 0 var(--border-light);
 }
 .about-team-img {
   width: 80px;

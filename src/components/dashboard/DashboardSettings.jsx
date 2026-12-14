@@ -29,14 +29,14 @@ const Input = ({ icon: Icon, ...props }) => (
       style={{
         width: '100%', boxSizing: 'border-box',
         padding: Icon ? '11px 14px 11px 38px' : '11px 14px',
-        borderRadius: 10, border: '1.5px solid #e5e7eb',
-        fontSize: 14, color: '#111', background: '#fafafa',
+        borderRadius: 10, border: '1.5px solid var(--border-light)',
+        fontSize: 14, color: '#111', background: 'var(--bg-secondary)',
         transition: 'border-color 0.2s, background 0.2s, box-shadow 0.2s',
         outline: 'none',
         ...(props.style || {}),
       }}
-      onFocus={e => { e.target.style.borderColor = '#c97a22'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
-      onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#fafafa'; e.target.style.boxShadow = 'none'; }}
+      onFocus={e => { e.target.style.borderColor = 'var(--brand-500)'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
+      onBlur={e => { e.target.style.borderColor = 'var(--border-light)'; e.target.style.background = 'var(--bg-secondary)'; e.target.style.boxShadow = 'none'; }}
     />
   </div>
 );
@@ -53,14 +53,14 @@ const Select = ({ icon: Icon, children, ...props }) => (
       style={{
         width: '100%', boxSizing: 'border-box',
         padding: Icon ? '11px 14px 11px 38px' : '11px 14px',
-        borderRadius: 10, border: '1.5px solid #e5e7eb',
-        fontSize: 14, color: '#111', background: '#fafafa',
+        borderRadius: 10, border: '1.5px solid var(--border-light)',
+        fontSize: 14, color: '#111', background: 'var(--bg-secondary)',
         appearance: 'none', cursor: 'pointer',
         transition: 'border-color 0.2s, background 0.2s, box-shadow 0.2s',
         outline: 'none',
       }}
-      onFocus={e => { e.target.style.borderColor = '#c97a22'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
-      onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#fafafa'; e.target.style.boxShadow = 'none'; }}
+      onFocus={e => { e.target.style.borderColor = 'var(--brand-500)'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
+      onBlur={e => { e.target.style.borderColor = 'var(--border-light)'; e.target.style.background = 'var(--bg-secondary)'; e.target.style.boxShadow = 'none'; }}
     >
       {children}
     </select>
@@ -124,7 +124,7 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
           <div className="settings-card" style={{ textAlign: 'center' }}>
             <div style={{
               width: 72, height: 72, borderRadius: '50%',
-              background: 'linear-gradient(135deg, #c97a22, #e8962a)',
+              background: 'linear-gradient(135deg, var(--brand-500), var(--brand-500))',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               margin: '0 auto 12px', fontSize: 26, fontWeight: 800, color: '#fff',
               boxShadow: '0 4px 16px rgba(201,122,34,0.3)',
@@ -135,7 +135,7 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
             <div style={{ fontSize: 15, fontWeight: 700, color: '#111' }}>{localProfile.name || 'Hunarmand'}</div>
             <div style={{ fontSize: 12, color: '#888', marginTop: 3 }}>{localProfile.shopName || "Do'kon nomi"}</div>
             {localProfile.region && (
-              <div style={{ fontSize: 12, color: '#c97a22', marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+              <div style={{ fontSize: 12, color: 'var(--brand-500)', marginTop: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <MapPin size={11} /> {localProfile.region}
               </div>
             )}
@@ -154,11 +154,11 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
                     width: '100%', display: 'flex', alignItems: 'center', gap: 10,
                     padding: '13px 18px', border: 'none', cursor: 'pointer',
                     background: isActive ? '#fff8ed' : 'transparent',
-                    color: isActive ? '#c97a22' : '#666',
+                    color: isActive ? 'var(--brand-500)' : '#666',
                     fontSize: 14, fontWeight: isActive ? 700 : 500,
                     transition: 'all 0.15s',
-                    borderLeft: isActive ? '3px solid #c97a22' : '3px solid transparent',
-                    borderBottom: i < TABS.length - 1 ? '1px solid #f5f5f5' : 'none',
+                    borderLeft: isActive ? '3px solid var(--brand-500)' : '3px solid transparent',
+                    borderBottom: i < TABS.length - 1 ? '1px solid var(--bg-tertiary)' : 'none',
                   }}
                 >
                   <Icon size={16} />
@@ -188,13 +188,13 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
               <FieldGroup label="Telefon raqam">
                 <Input icon={Phone} type="tel" placeholder="+998 90 123 45 67" value={localProfile.phone || ''} onChange={e => setLocalProfile({ ...localProfile, phone: e.target.value })} />
               </FieldGroup>
-              <div style={{ paddingTop: 8, borderTop: '1px solid #f5f5f5' }}>
+              <div style={{ paddingTop: 8, borderTop: '1px solid var(--bg-tertiary)' }}>
                 <button
                   type="submit" disabled={saving}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                     width: '100%', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 700,
-                    background: saving ? '#f5f5f5' : 'linear-gradient(135deg, #c97a22, #e8962a)',
+                    background: saving ? 'var(--bg-tertiary)' : 'linear-gradient(135deg, var(--brand-500), var(--brand-500))',
                     color: saving ? '#aaa' : '#fff', border: 'none', cursor: saving ? 'not-allowed' : 'pointer',
                     boxShadow: saving ? 'none' : '0 4px 14px rgba(201,122,34,0.25)',
                     transition: 'all 0.2s',
@@ -245,23 +245,23 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
                     style={{
                       width: '100%', boxSizing: 'border-box',
                       padding: '11px 14px 11px 38px',
-                      borderRadius: 10, border: '1.5px solid #e5e7eb',
-                      fontSize: 14, color: '#111', background: '#fafafa',
+                      borderRadius: 10, border: '1.5px solid var(--border-light)',
+                      fontSize: 14, color: '#111', background: 'var(--bg-secondary)',
                       resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6,
                       outline: 'none', transition: 'border-color 0.2s, background 0.2s, box-shadow 0.2s',
                     }}
-                    onFocus={e => { e.target.style.borderColor = '#c97a22'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
-                    onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#fafafa'; e.target.style.boxShadow = 'none'; }}
+                    onFocus={e => { e.target.style.borderColor = 'var(--brand-500)'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
+                    onBlur={e => { e.target.style.borderColor = 'var(--border-light)'; e.target.style.background = 'var(--bg-secondary)'; e.target.style.boxShadow = 'none'; }}
                   />
                 </div>
               </FieldGroup>
-              <div style={{ paddingTop: 8, borderTop: '1px solid #f5f5f5' }}>
+              <div style={{ paddingTop: 8, borderTop: '1px solid var(--bg-tertiary)' }}>
                 <button
                   type="submit" disabled={saving}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                     width: '100%', padding: '12px 24px', borderRadius: 12, fontSize: 14, fontWeight: 700,
-                    background: saving ? '#f5f5f5' : 'linear-gradient(135deg, #c97a22, #e8962a)',
+                    background: saving ? 'var(--bg-tertiary)' : 'linear-gradient(135deg, var(--brand-500), var(--brand-500))',
                     color: saving ? '#aaa' : '#fff', border: 'none', cursor: saving ? 'not-allowed' : 'pointer',
                     boxShadow: saving ? 'none' : '0 4px 14px rgba(201,122,34,0.25)',
                     transition: 'all 0.2s',
@@ -307,12 +307,12 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
                       style={{
                         width: '100%', boxSizing: 'border-box',
                         padding: '11px 44px 11px 38px',
-                        borderRadius: 10, border: '1.5px solid #e5e7eb',
-                        fontSize: 14, color: '#111', background: '#fafafa',
+                        borderRadius: 10, border: '1.5px solid var(--border-light)',
+                        fontSize: 14, color: '#111', background: 'var(--bg-secondary)',
                         outline: 'none', transition: 'all 0.2s',
                       }}
-                      onFocus={e => { e.target.style.borderColor = '#c97a22'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
-                      onBlur={e => { e.target.style.borderColor = '#e5e7eb'; e.target.style.background = '#fafafa'; e.target.style.boxShadow = 'none'; }}
+                      onFocus={e => { e.target.style.borderColor = 'var(--brand-500)'; e.target.style.background = '#fff'; e.target.style.boxShadow = '0 0 0 3px rgba(201,122,34,0.08)'; }}
+                      onBlur={e => { e.target.style.borderColor = 'var(--border-light)'; e.target.style.background = 'var(--bg-secondary)'; e.target.style.boxShadow = 'none'; }}
                     />
                     <button
                       type="button"
@@ -328,7 +328,7 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
                 </FieldGroup>
               ))}
 
-              <div style={{ paddingTop: 8, borderTop: '1px solid #f5f5f5' }}>
+              <div style={{ paddingTop: 8, borderTop: '1px solid var(--bg-tertiary)' }}>
                 <button
                   type="submit"
                   style={{
@@ -357,7 +357,7 @@ export default function DashboardSettings({ profile, handleSaveProfile, handleSa
         .settings-header p { font-size: 13px; color: #888; margin-top: 4px; }
         
         .settings-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
-        .settings-card { background: #fff; border: 1px solid #f0f0f0; border-radius: 18px; padding: 24px 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+        .settings-card { background: var(--bg-primary); border: 1px solid var(--bg-tertiary); border-radius: 18px; padding: 24px 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
         .settings-card.content-card { padding: 28px 32px; }
         
         .settings-two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

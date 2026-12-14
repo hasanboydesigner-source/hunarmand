@@ -8,7 +8,7 @@
   padding: 24px 0;
 }
 .checkout-header h1 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 22px;
   margin-bottom: 16px;
 }
@@ -71,7 +71,7 @@
   padding: 28px;
 }
 .checkout-card h2 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
   top: calc(var(--header-height) + 20px);
 }
 .checkout-summary h3 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   margin-bottom: 16px;
 }

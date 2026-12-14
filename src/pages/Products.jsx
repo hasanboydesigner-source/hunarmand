@@ -1,13 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { MOCK_PRODUCTS, CATEGORIES, REGIONS, SORT_OPTIONS, formatPrice, MOCK_CRAFTSMEN, API_URL } from '../data/constants';
+import { useSearchParams } from 'react-router-dom';
+import { MOCK_PRODUCTS, CATEGORIES, REGIONS, MOCK_CRAFTSMEN, API_URL } from '../data/constants';
 import { useUIStore } from '../store/useStore';
 import axios from 'axios';
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
 import { Filter, Grid3X3, List, SlidersHorizontal, X, ChevronDown, Search } from 'lucide-react';
 import { ProductCardSkeleton } from '../components/Skeletons';
-import Slider from 'rc-slider';
 import 'rc-slider/assets/index.css';
 import './Products.css';
 import { useTranslation } from 'react-i18next';
@@ -68,18 +67,18 @@ export default function ProductsPage() {
     const enrichedCraftsman = typeof c === 'object' ? {
       ...c,
       coverImage: c.coverImage || mockC?.coverImage || coverImageFallback,
-      rating: c.rating || mockC?.rating || 4.8,
-      reviewCount: c.reviewCount || mockC?.reviewCount || 15,
-      totalSales: c.totalSales || mockC?.totalSales || 24,
-      yearsExp: c.yearsExp || mockC?.yearsExp || 5,
-      responseTime: c.responseTime || mockC?.responseTime || '< 2 soat',
-      totalProducts: c.totalProducts || mockC?.totalProducts || 8,
+      rating: c.rating || 0,
+      reviewCount: c.reviewCount || 0,
+      totalSales: c.totalSales || 0,
+      yearsExp: c.yearsExp || 0,
+      responseTime: c.responseTime || null,
+      totalProducts: c.totalProducts || 0,
     } : c;
 
     return {
       ...pData,
-      rating: pData.rating || mockC?.rating || 5,
-      reviewCount: pData.reviewCount || mockC?.reviewCount || 12,
+      rating: pData.rating || 0,
+      reviewCount: pData.reviewCount || 0,
       craftsman: enrichedCraftsman
     };
   };
@@ -360,7 +359,7 @@ export default function ProductsPage() {
                 width: '80px',
                 height: '80px',
                 background: 'var(--brand-50, #fdf6ee)',
-                color: 'var(--brand-500, #d4822a)',
+                color: 'var(--brand-500, var(--brand-500))',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',

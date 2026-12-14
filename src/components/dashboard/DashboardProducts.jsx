@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Eye, Edit2, Trash2, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Search } from 'lucide-react';
 import { formatPrice } from '../../data/constants';
 
 export default function DashboardProducts({ products, handleDeleteProduct, openAddProduct, openEditProduct }) {
@@ -13,7 +13,7 @@ export default function DashboardProducts({ products, handleDeleteProduct, openA
     <div className="animate-fadeIn">
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 700, color: '#111', margin: 0, letterSpacing: '-0.4px' }}>Mahsulotlarim</h1>
+        <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.4px' }}>Mahsulotlarim</h1>
         <button className="btn btn-primary" onClick={openAddProduct} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <Plus size={16}/> Mahsulot qo'shish
         </button>
@@ -73,15 +73,15 @@ export default function DashboardProducts({ products, handleDeleteProduct, openA
                       <img
                         src={p.image || 'https://via.placeholder.com/36'}
                         alt={p.title}
-                        style={{ width: 36, height: 36, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: '#f5f4f2' }}
+                        style={{ width: 36, height: 36, borderRadius: 8, objectFit: 'cover', flexShrink: 0, background: 'var(--bg-tertiary)' }}
                       />
-                      <span style={{ fontWeight: 500, color: '#111', fontSize: 13.5 }}>{p.title}</span>
+                      <span style={{ fontWeight: 500, color: 'var(--text-primary)', fontSize: 13.5 }}>{p.title}</span>
                     </div>
                   </td>
                   {/* Category */}
                   <td>
                     <span style={{
-                      background: '#f5f4f2', color: '#666',
+                      background: 'var(--bg-tertiary)', color: '#666',
                       padding: '3px 10px', borderRadius: 99,
                       fontSize: 12, fontWeight: 500
                     }}>
@@ -89,7 +89,7 @@ export default function DashboardProducts({ products, handleDeleteProduct, openA
                     </span>
                   </td>
                   {/* Price */}
-                  <td style={{ fontWeight: 600, color: '#111' }}>{formatPrice(p.price)}</td>
+                  <td style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{formatPrice(p.price)}</td>
                   {/* Stock */}
                   <td>
                     <span style={{
@@ -102,17 +102,28 @@ export default function DashboardProducts({ products, handleDeleteProduct, openA
                     </span>
                   </td>
                   {/* Sold */}
-                  <td style={{ color: '#555', fontWeight: 500 }}>{p.sold || 0}</td>
-                  {/* Status */}
+                  <td style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{p.sold || 0}</td>
+                  {/* Status: moderation first, then stock */}
                   <td>
-                    <span style={{
-                      background: p.inStock > 0 ? '#dcfce7' : '#fee2e2',
-                      color: p.inStock > 0 ? '#15803d' : '#dc2626',
-                      padding: '3px 10px', borderRadius: 99,
-                      fontSize: 12, fontWeight: 600
-                    }}>
-                      {p.inStock > 0 ? 'Aktiv' : 'Tugagan'}
-                    </span>
+                    {(() => {
+                      const mod = p.status === 'rejected'
+                        ? { bg: 'var(--anor-soft)', fg: 'var(--anor)', text: 'Rad etilgan' }
+                        : p.status === 'pending'
+                          ? { bg: 'var(--zar-soft)', fg: '#8a6417', text: 'Moderatsiyada' }
+                          : p.inStock > 0
+                            ? { bg: 'var(--firuza-soft)', fg: 'var(--firuza)', text: 'Sotuvda' }
+                            : { bg: 'var(--anor-soft)', fg: 'var(--anor)', text: 'Tugagan' };
+                      return (
+                        <>
+                          <span style={{ background: mod.bg, color: mod.fg, padding: '3px 10px', borderRadius: 99, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{mod.text}</span>
+                          {p.status === 'rejected' && p.rejectReason && (
+                            <small style={{ display: 'block', marginTop: 4, fontSize: 12, color: 'var(--anor)', maxWidth: 220 }}>
+                              {p.rejectReason}. Tahrirlab saqlasangiz, qayta ko'rib chiqiladi.
+                            </small>
+                          )}
+                        </>
+                      );
+                    })()}
                   </td>
                   {/* Actions */}
                   <td>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, XCircle, Menu, X, Upload, Clock, RefreshCw, Truck, Check, RotateCcw, LayoutDashboard, Sparkles, Package, ShoppingBag, Star, MessageCircle, Settings as SettingsIcon, Bot } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { XCircle, Menu, X, Upload, Clock, RefreshCw, Truck, Check, RotateCcw, LayoutDashboard, ShoppingBag, MessageCircle, Settings as SettingsIcon, Bot } from 'lucide-react';
 import { useAuthStore } from '../store/useStore';
 import { toast } from 'react-toastify';
 import axios from 'axios';
@@ -20,7 +20,6 @@ import DashboardAdvisor from '../components/dashboard/DashboardAdvisor';
 export default function DashboardPage() {
   const { user, updateUser } = useAuthStore();
   const location = useLocation();
-  const navigate = useNavigate();
   const searchParams = new URLSearchParams(location.search);
   const defaultTab = searchParams.get('tab') || 'overview';
   const [active, setActive] = useState(defaultTab);
@@ -273,7 +272,7 @@ export default function DashboardPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       {(productForm.images || (productForm.image ? [productForm.image] : [])).map((img, idx) => (
-                        <div key={idx} style={{ position: 'relative', width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: '#f5f4f2', flexShrink: 0 }}>
+                        <div key={idx} style={{ position: 'relative', width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--bg-tertiary)', flexShrink: 0 }}>
                           <img src={img} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
                           <button type="button" onClick={() => {
                             const newImages = (productForm.images || [productForm.image]).filter((_, i) => i !== idx);
@@ -281,12 +280,12 @@ export default function DashboardPage() {
                           }} style={{ position: 'absolute', top: 2, right: 2, background: 'rgba(0,0,0,0.5)', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontSize: 12, padding: 0 }}>✕</button>
                         </div>
                       ))}
-                      <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: '#f5f4f2', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+                      <div style={{ width: 64, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--bg-tertiary)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
                         <Upload size={22} color="#ccc"/>
                         <input type="file" multiple accept="image/*" onChange={handleImageUpload} disabled={isUploading} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}/>
                       </div>
                     </div>
-                    {isUploading && <span style={{ fontSize: 12, color: '#c97a22', display: 'block' }}>Yuklanmoqda...</span>}
+                    {isUploading && <span style={{ fontSize: 12, color: 'var(--brand-500)', display: 'block' }}>Yuklanmoqda...</span>}
                   </div>
                 </div>
               </div>
@@ -310,7 +309,7 @@ export default function DashboardPage() {
             <div className="admin-modal-body" style={{ padding: '24px', paddingTop: 8, maxHeight: '72vh', overflowY: 'auto' }}>
 
               {/* ── Mijoz ismi + sana ── */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, paddingBottom: 16, borderBottom: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, paddingBottom: 16, borderBottom: '1px solid var(--bg-tertiary)' }}>
                 <div>
                   <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>MIJOZ</span>
                   <div style={{ fontSize: 15, fontWeight: 600, color: '#111', marginTop: 4 }}>
@@ -327,10 +326,10 @@ export default function DashboardPage() {
 
               {/* ── Telefon ── */}
               {selectedOrder.customer?.phone && (
-                <div style={{ padding: '14px 0', borderBottom: '1px solid #f0f0f0' }}>
+                <div style={{ padding: '14px 0', borderBottom: '1px solid var(--bg-tertiary)' }}>
                   <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>📞 TELEFON RAQAMI</span>
                   <div style={{ marginTop: 4 }}>
-                    <a href={`tel:${selectedOrder.customer.phone}`} style={{ fontSize: 15, fontWeight: 600, color: '#c97a22', textDecoration: 'none' }}>
+                    <a href={`tel:${selectedOrder.customer.phone}`} style={{ fontSize: 15, fontWeight: 600, color: 'var(--brand-500)', textDecoration: 'none' }}>
                       {selectedOrder.customer.phone}
                     </a>
                   </div>
@@ -339,7 +338,7 @@ export default function DashboardPage() {
 
               {/* ── Yetkazib berish manzili ── */}
               {(selectedOrder.customer?.region || selectedOrder.customer?.city || selectedOrder.customer?.street) && (
-                <div style={{ padding: '14px 0', borderBottom: '1px solid #f0f0f0' }}>
+                <div style={{ padding: '14px 0', borderBottom: '1px solid var(--bg-tertiary)' }}>
                   <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>📍 YETKAZIB BERISH MANZILI</span>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 8 }}>
                     <div>
@@ -360,7 +359,7 @@ export default function DashboardPage() {
 
               {/* ── To'lov va yetkazish usuli ── */}
               {(selectedOrder.paymentMethod || selectedOrder.deliveryMethod) && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, padding: '14px 0', borderBottom: '1px solid #f0f0f0' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, padding: '14px 0', borderBottom: '1px solid var(--bg-tertiary)' }}>
                   {selectedOrder.paymentMethod && (
                     <div>
                       <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>💳 TO'LOV USULI</span>
@@ -386,12 +385,12 @@ export default function DashboardPage() {
               )}
 
               {/* ── Buyurtma tarkibi ── */}
-              <div style={{ padding: '14px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--bg-tertiary)' }}>
                 <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>🛍️ BUYURTMA TARKIBI</span>
                 {selectedOrder.items && selectedOrder.items.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
                     {selectedOrder.items.map((item, idx) => (
-                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fafafa', borderRadius: 10, padding: '10px 12px', border: '1px solid #f0f0f0' }}>
+                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bg-secondary)', borderRadius: 10, padding: '10px 12px', border: '1px solid var(--bg-tertiary)' }}>
                         {item.image && (
                           <img src={item.image} alt={item.title} style={{ width: 48, height: 48, borderRadius: 8, objectFit: 'cover', flexShrink: 0, border: '1px solid #eee' }} />
                         )}
@@ -399,7 +398,7 @@ export default function DashboardPage() {
                           <div style={{ fontSize: 13, fontWeight: 600, color: '#111' }}>{item.title}</div>
                           <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{item.quantity} dona × {item.price?.toLocaleString()} so'm</div>
                         </div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#c97a22' }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--brand-500)' }}>
                           {(item.price * item.quantity).toLocaleString()} so'm
                         </div>
                       </div>
@@ -413,10 +412,10 @@ export default function DashboardPage() {
               </div>
 
               {/* ── Jami summa + holat ── */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, padding: '16px 0', borderBottom: '1px solid #f0f0f0' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, padding: '16px 0', borderBottom: '1px solid var(--bg-tertiary)' }}>
                 <div>
                   <span style={{ fontSize: 11, color: '#888', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>JAMI SUMMA</span>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: '#c97a22', marginTop: 4 }}>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--brand-500)', marginTop: 4 }}>
                     {(selectedOrder.amount || selectedOrder.totalAmount) ? (selectedOrder.amount || selectedOrder.totalAmount).toLocaleString() + " so'm" : '—'}
                   </div>
                 </div>
@@ -457,8 +456,8 @@ export default function DashboardPage() {
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 6,
                           padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 600,
-                          border: isActive ? 'none' : '1px solid #e5e5e5',
-                          background: isActive ? '#c97a22' : '#fff',
+                          border: isActive ? 'none' : '1px solid var(--border-light)',
+                          background: isActive ? 'var(--brand-500)' : '#fff',
                           color: isActive ? '#fff' : '#888',
                           cursor: 'pointer', transition: 'all 0.2s ease'
                         }}

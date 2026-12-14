@@ -5,6 +5,8 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 import dotenv from 'dotenv';
+import { protect, selfOrAdmin } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rateLimit.js';
 dotenv.config();
 
 const router = express.Router();
@@ -54,7 +56,7 @@ ${highViewLowSaleProducts.length > 0 ? `3. **🔍 Konversiya past:** ${highViewL
 };
 
 // @route   GET /api/advisor/:craftsmanId?period=daily|weekly|overall
-router.get('/:craftsmanId', async (req, res) => {
+router.get('/:craftsmanId', protect, selfOrAdmin('craftsmanId'), rateLimit({ windowMs: 60_000, max: 6 }), async (req, res) => {
   try {
     const { craftsmanId } = req.params;
     const period = req.query.period || 'overall'; // 'daily' | 'weekly' | 'overall'
@@ -64,7 +66,7 @@ router.get('/:craftsmanId', async (req, res) => {
     }
 
     const craftsman = await User.findById(craftsmanId);
-    if (!craftsman || craftsman.role !== 'craftsman') {
+    if (!craftsman || !['craftsman', 'admin'].includes(craftsman.role)) {
       return res.status(404).json({ message: "Hunarmand topilmadi." });
     }
 
@@ -209,7 +211,7 @@ USLUB:
 
   } catch (error) {
     console.error('[Advisor] Error:', error);
-    res.status(500).json({ message: 'Serverda xatolik yuz berdi.', error: error.message });
+    res.status(500).json({ message: 'Tahlilni tayyorlab bo\'lmadi. Birozdan so\'ng qayta urinib ko\'ring.' });
   }
 });
 

@@ -73,7 +73,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
         <h1 style={{ fontSize: 26, fontWeight: 700, color: '#111', margin: 0, letterSpacing: '-0.4px' }}>Xabarlar</h1>
         {unreadCount > 0 && (
           <span style={{ fontSize: 13, color: '#888' }}>
-            <span style={{ color: '#c97a22', fontWeight: 600 }}>{unreadCount} ta</span> o'qilmagan
+            <span style={{ color: 'var(--brand-500)', fontWeight: 600 }}>{unreadCount} ta</span> o'qilmagan
           </span>
         )}
       </div>
@@ -92,17 +92,17 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
               onClick={() => handleSelect(m)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 10,
-                padding: '13px 14px', borderBottom: '1px solid #f5f5f5',
-                background: active === m.id ? '#fff8f0' : 'transparent',
+                padding: '13px 14px',
+                background: active === m.id ? 'var(--brand-50)' : 'transparent',
                 textAlign: 'left', width: '100%', border: 'none',
-                borderBottom: '1px solid #f5f5f5',
+                borderBottom: '1px solid var(--bg-tertiary)',
                 cursor: 'pointer', transition: 'background 0.15s',
               }}
             >
               <div style={{
                 width: 36, height: 36, borderRadius: 10,
-                background: active === m.id ? '#fff0dc' : (m.initBg || '#f5f4f2'),
-                color: m.initColor || '#c97a22',
+                background: active === m.id ? '#fff0dc' : (m.initBg || 'var(--bg-tertiary)'),
+                color: m.initColor || 'var(--brand-500)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontWeight: 700, fontSize: 14, flexShrink: 0
               }}>
@@ -118,7 +118,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
                 </p>
               </div>
               {m.unread && (
-                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#c97a22', flexShrink: 0 }}/>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand-500)', flexShrink: 0 }}/>
               )}
             </button>
           ))}
@@ -129,7 +129,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
           {active && localThread ? (
             <>
               {/* Chat header */}
-              <div style={{ padding: '14px 18px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+              <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--bg-tertiary)', display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 <button 
                   className="dash-menu-toggle" 
                   onClick={() => setActive(null)} 
@@ -137,7 +137,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
                 >
                   <ChevronLeft size={18} />
                 </button>
-                <div style={{ width: 34, height: 34, borderRadius: 9, background: '#fff0dc', color: '#c97a22', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 9, background: '#fff0dc', color: 'var(--brand-500)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 13 }}>
                   {activeThread?.initial}
                 </div>
                 <div>
@@ -153,7 +153,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
                     <div style={{
                       padding: '10px 14px',
                       borderRadius: msg.from ? '4px 12px 12px 12px' : '12px 4px 12px 12px',
-                      background: msg.from ? '#f5f4f2' : '#c97a22',
+                      background: msg.from ? 'var(--bg-tertiary)' : 'var(--brand-500)',
                       color: msg.from ? '#111' : '#fff',
                       fontSize: 13.5, lineHeight: 1.55
                     }}>
@@ -167,7 +167,7 @@ export default function DashboardMessages({ messages = [], selectMessageThread, 
               </div>
 
               {/* Input */}
-              <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderTop: '1px solid #f0f0f0', flexShrink: 0 }}>
+              <div style={{ display: 'flex', gap: 8, padding: '12px 16px', borderTop: '1px solid var(--bg-tertiary)', flexShrink: 0 }}>
                 <input
                   className="chat-input"
                   placeholder="Xabar yozing..."

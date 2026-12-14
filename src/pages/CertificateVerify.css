@@ -1,8 +1,8 @@
 .cert-verify-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: var(--bg-tertiary);
   padding: 40px 20px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
 }
 
 .cert-verify-page.loading,
@@ -28,7 +28,7 @@
 }
 
 .back-link:hover {
-  color: #c97a22;
+  color: var(--brand-500);
 }
 
 .cert-card-wrapper {
@@ -37,7 +37,7 @@
 }
 
 .cert-card {
-  background: #fff;
+  background: var(--bg-primary);
   border-radius: 12px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
   position: relative;
@@ -73,16 +73,16 @@
 }
 
 .cert-logo-text {
-  font-family: "Italiana", serif;
+  font-family: var(--font-display);
   font-size: 32px;
-  color: #1a1a1a;
+  color: var(--text-primary);
   line-height: 1;
 }
 
 .cert-logo-sub {
   font-size: 11px;
   letter-spacing: 3px;
-  color: #c97a22;
+  color: var(--brand-500);
   text-transform: uppercase;
   font-weight: 600;
   margin-top: 4px;
@@ -93,7 +93,7 @@
   align-items: center;
   gap: 8px;
   background: rgba(201, 122, 34, 0.1);
-  color: #c97a22;
+  color: var(--brand-500);
   padding: 8px 16px;
   border-radius: 50px;
   font-weight: 600;
@@ -107,9 +107,9 @@
 }
 
 .cert-title {
-  font-family: "Italiana", serif;
+  font-family: var(--font-display);
   font-size: 48px;
-  color: #1a1a1a;
+  color: var(--text-primary);
   text-align: center;
   margin-bottom: 24px;
 }
@@ -151,7 +151,7 @@
 
 .cert-details h3 {
   font-size: 24px;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin: 0 0 16px;
   font-weight: 600;
 }
@@ -180,7 +180,7 @@
 
 .meta-val {
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
   font-size: 15px;
 }
 
@@ -201,7 +201,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: #c97a22;
+  background: var(--brand-500);
   color: white;
   display: flex;
   align-items: center;
@@ -228,7 +228,7 @@
 .cc-name {
   font-size: 20px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin: 0 0 4px;
 }
 
@@ -248,12 +248,12 @@
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  border: 3px double #c97a22;
+  border: 3px double var(--brand-500);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  color: #c97a22;
+  color: var(--brand-500);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -287,7 +287,7 @@
   font-family: monospace;
   font-size: 16px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
 }
 
 .cert-verification-text {

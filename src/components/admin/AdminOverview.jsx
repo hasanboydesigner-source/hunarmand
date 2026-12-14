@@ -1,132 +1,156 @@
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Users, Package, ShoppingBag, DollarSign, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react';
-import { formatPrice } from '../../data/constants';
+import { useMemo } from 'react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { ChevronRight } from 'lucide-react';
+import { fmtMoney, fmtDate, shortId, ORDER_STATUS } from './adminFormat';
+import { Pill } from './AdminUI';
 
-const REVENUE_DATA = [
-  {month:'Yan',revenue:0},{month:'Fev',revenue:0},{month:'Mar',revenue:0},
-  {month:'Apr',revenue:0},{month:'May',revenue:0},{month:'Iyn',revenue:0},
-];
+const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+const compact = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(v % 1e6 ? 1 : 0)} mln` : v >= 1e3 ? `${Math.round(v / 1e3)} ming` : String(v));
 
-export default function AdminOverview({ users, products, orders, craftsmen }) {
-  const totalRev = orders
-    .filter(o => o.status === 'delivered' || o.status === 'processing' || o.status === 'pending') // include pending for broader MVP view
-    .reduce((sum, o) => sum + (o.totalAmount || o.amount || 0), 0);
+function RevenueTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const d = payload[0].payload;
+  return (
+    <div className="adm-tooltip">
+      <strong>{d.label}</strong>
+      <span>{fmtMoney(d.revenue)}</span>
+      <small>{d.count} ta buyurtma</small>
+    </div>
+  );
+}
 
-  const dynamicPlatformMetrics = [
-    { label:'Jami foydalanuvchi', value: String(users.length), icon:<Users size={20}/>,     delta:'', color:'var(--info)' },
-    { label:'Faol mahsulotlar',  value: String(products.length), icon:<Package size={20}/>,    delta:'',  color:'var(--brand-500)' },
-    { label:"Jami buyurtmalar",  value: String(orders.length), icon:<ShoppingBag size={20}/>,delta:'',color:'var(--success)' },
-    { label:'Jami daromad',      value: formatPrice(totalRev), icon:<DollarSign size={20}/>, delta:'', color:'#f59e0b',unit:"" },
-  ];
+export default function AdminOverview({ data, badges, go }) {
+  const { users, products, orders } = data;
 
-  const ceramicCount = products.filter(p => p?.category?.toLowerCase() === 'keramika').length;
-  const carpetCount = products.filter(p => p?.category?.toLowerCase() === 'gilam').length;
-  const jewelryCount = products.filter(p => p?.category?.toLowerCase() === 'zargarlik').length;
-  const otherCount = products.length - (ceramicCount + carpetCount + jewelryCount);
-  const totalProds = products.length || 1;
-  const dynamicPieData = [
-    { name: 'Keramika', value: Math.round((ceramicCount / totalProds) * 100), color: '#e8a042' },
-    { name: 'Gilam', value: Math.round((carpetCount / totalProds) * 100), color: '#059669' },
-    { name: 'Zargarlik', value: Math.round((jewelryCount / totalProds) * 100), color: '#7c3aed' },
-    { name: 'Boshqa', value: Math.round((otherCount / totalProds) * 100), color: '#6b7280' },
-  ];
+  const stats = useMemo(() => {
+    const live = orders.filter((o) => o.status !== 'cancelled');
+    const now = new Date();
+    const thisMonth = live.filter((o) => {
+      const d = new Date(o.createdAt);
+      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    });
 
-  // Dynamically calculate revenue data for the chart
-  const currentYear = new Date().getFullYear();
-  const fullRevenueData = [
-    {month:'Yan',revenue:0},{month:'Fev',revenue:0},{month:'Mar',revenue:0},
-    {month:'Apr',revenue:0},{month:'May',revenue:0},{month:'Iyn',revenue:0},
-    {month:'Iyl',revenue:0},{month:'Avg',revenue:0},{month:'Sen',revenue:0},
-    {month:'Okt',revenue:0},{month:'Noy',revenue:0},{month:'Dek',revenue:0},
-  ];
-
-  orders.forEach(o => {
-    if (o.status !== 'cancelled') {
-      const d = new Date(o.createdAt || o.date || new Date());
-      if (d.getFullYear() === currentYear) {
-        fullRevenueData[d.getMonth()].revenue += (o.totalAmount || o.amount || 0);
-      }
+    // Last six calendar months, oldest first.
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      return { key: `${d.getFullYear()}-${d.getMonth()}`, label: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, short: MONTHS[d.getMonth()], revenue: 0, count: 0 };
+    });
+    const byKey = Object.fromEntries(months.map((m) => [m.key, m]));
+    for (const o of live) {
+      const d = new Date(o.createdAt);
+      const m = byKey[`${d.getFullYear()}-${d.getMonth()}`];
+      if (m) { m.revenue += o.totalAmount || 0; m.count += 1; }
     }
-  });
 
-  const currentMonth = new Date().getMonth();
-  const startIndex = Math.max(0, currentMonth - 5);
-  const displayRevenueData = fullRevenueData.slice(startIndex, currentMonth + 1);
+    return {
+      revenue: live.reduce((s, o) => s + (o.totalAmount || 0), 0),
+      monthRevenue: thisMonth.reduce((s, o) => s + (o.totalAmount || 0), 0),
+      monthOrders: thisMonth.length,
+      customers: users.filter((u) => u.role === 'customer').length,
+      craftsmen: users.filter((u) => u.role === 'craftsman').length,
+      approved: products.filter((p) => p.status === 'approved').length,
+      months,
+    };
+  }, [users, products, orders]);
 
-  const pendingCraftsmenCount = craftsmen.filter(c => !c.isVerified).length;
-  const rejectedProductsCount = products.filter(p => p.status === 'rejected').length;
+  const todo = [
+    { id: 'products', count: badges.products, text: 'mahsulot moderatsiyani kutmoqda' },
+    { id: 'orders', count: badges.orders, text: 'yangi buyurtma ishlov kutmoqda' },
+    { id: 'craftsmen', count: badges.craftsmen, text: 'usta hali tasdiqlanmagan' },
+  ].filter((t) => t.count > 0);
+
+  const recent = orders.slice(0, 6);
+  const hasRevenue = stats.months.some((m) => m.revenue > 0);
 
   return (
-    <div className="animate-fadeIn">
-      <div className="admin-header">
-        <h1>Dashboard</h1>
-        <span className="admin-date">
-          {new Date().toLocaleDateString('uz-UZ',{year:'numeric',month:'long',day:'numeric'})}
-        </span>
-      </div>
-      
-      <div className="metrics-grid">
-        {dynamicPlatformMetrics.map(m=>(
-          <div key={m.label} className="metric-card">
-            <div className="metric-icon" style={{background:m.color+'20',color:m.color}}>{m.icon}</div>
-            <div className="metric-info">
-              <p className="metric-label">{m.label}</p>
-              <div className="metric-value-row"><strong>{m.value}</strong>{m.unit&&<span>{m.unit}</span>}</div>
-            </div>
-            <span className="metric-delta positive">{m.delta}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="charts-grid">
-        <div className="chart-card">
-          <h3>Platform daromadi (so'm)</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={displayRevenueData}>
-              <defs>
-                <linearGradient id="agrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#d4822a" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#d4822a" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-light)"/>
-              <XAxis dataKey="month" tick={{fontSize:12,fill:'var(--text-muted)'}}/>
-              <YAxis tick={{fontSize:11,fill:'var(--text-muted)'}} tickFormatter={v=>(v/1000000)+'M'}/>
-              <Tooltip formatter={v=>[formatPrice(v),'Daromad']} contentStyle={{background:'var(--bg-primary)',border:'1px solid var(--border-light)',borderRadius:'8px',fontSize:'13px'}}/>
-              <Area type="monotone" dataKey="revenue" stroke="#d4822a" strokeWidth={2} fill="url(#agrad)"/>
-            </AreaChart>
-          </ResponsiveContainer>
+    <div className="adm-stack">
+      <section className="adm-kpis" aria-label="Asosiy ko'rsatkichlar">
+        <div className="adm-kpi adm-kpi-lead">
+          <span className="adm-kpi-label">Jami savdo</span>
+          <strong className="adm-kpi-value">{fmtMoney(stats.revenue)}</strong>
+          <span className="adm-kpi-note">Bu oy: {fmtMoney(stats.monthRevenue)}, {stats.monthOrders} ta buyurtma</span>
         </div>
-        <div className="chart-card">
-          <h3>Kategoriya bo'yicha sotuv</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <PieChart>
-              <Pie data={dynamicPieData} cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={4} dataKey="value">
-                {dynamicPieData.map((e,i)=><Cell key={i} fill={e.color}/>)}
-              </Pie>
-              <Tooltip contentStyle={{background:'var(--bg-primary)',border:'1px solid var(--border-light)',borderRadius:'8px',fontSize:'13px'}}/>
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="pie-legend">
-            {dynamicPieData.map(d=>(
-              <div key={d.name} className="pie-legend-item">
-                <span className="pie-dot" style={{background:d.color}}/>
-                <span>{d.name}</span><strong>{d.value}%</strong>
-              </div>
+        <div className="adm-kpi">
+          <span className="adm-kpi-label">Buyurtmalar</span>
+          <strong className="adm-kpi-value">{orders.length}</strong>
+          <span className="adm-kpi-note">{badges.orders} tasi yangi, ishlov kutmoqda</span>
+        </div>
+        <div className="adm-kpi">
+          <span className="adm-kpi-label">Mahsulotlar</span>
+          <strong className="adm-kpi-value">{products.length}</strong>
+          <span className="adm-kpi-note">{stats.approved} tasi tasdiqlangan</span>
+        </div>
+        <div className="adm-kpi">
+          <span className="adm-kpi-label">Foydalanuvchilar</span>
+          <strong className="adm-kpi-value">{users.length}</strong>
+          <span className="adm-kpi-note">{stats.craftsmen} usta, {stats.customers} xaridor</span>
+        </div>
+      </section>
+
+      <section className="adm-panel">
+        <h2 className="adm-panel-title">Bugun nima qilish kerak</h2>
+        {todo.length === 0 ? (
+          <p className="adm-muted">Hammasi ko'rib chiqilgan. Yangi mahsulot yoki buyurtma kelsa, shu yerda chiqadi.</p>
+        ) : (
+          <ul className="adm-todo">
+            {todo.map((t) => (
+              <li key={t.id}>
+                <button type="button" className="adm-todo-item" onClick={() => go(t.id)}>
+                  <strong>{t.count}</strong>
+                  <span>{t.text}</span>
+                  <ChevronRight size={18} />
+                </button>
+              </li>
             ))}
-          </div>
-        </div>
-      </div>
+          </ul>
+        )}
+      </section>
 
-      {/* Alerts */}
-      <div className="admin-alerts">
-        {pendingCraftsmenCount > 0 && (
-          <div className="alert-item warning"><AlertTriangle size={16}/> {pendingCraftsmenCount} ta yangi hunarmand tasdiqlash kutmoqda</div>
-        )}
-        {rejectedProductsCount > 0 && (
-          <div className="alert-item error"><XCircle size={16}/> {rejectedProductsCount} ta mahsulot rad etilgan / moderatsiyada</div>
-        )}
-        <div className="alert-item success"><CheckCircle2 size={16}/> Tizim barqaror ishlayapti</div>
+      <div className="adm-split">
+        <section className="adm-panel">
+          <h2 className="adm-panel-title">Oylik savdo</h2>
+          <p className="adm-panel-sub">So'nggi 6 oy, bekor qilingan buyurtmalarsiz</p>
+          {hasRevenue ? (
+            <div className="adm-chart" role="img" aria-label={`Oylik savdo: ${stats.months.map((m) => `${m.label} ${fmtMoney(m.revenue)}`).join('; ')}`}>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={stats.months} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="28%">
+                  <CartesianGrid vertical={false} stroke="var(--border-light)" />
+                  <XAxis dataKey="short" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} />
+                  <YAxis tickLine={false} axisLine={false} width={64} tick={{ fontSize: 12, fill: 'var(--text-muted)' }} tickFormatter={compact} />
+                  <Tooltip content={<RevenueTooltip />} cursor={{ fill: 'var(--bg-tertiary)' }} />
+                  <Bar dataKey="revenue" fill="var(--lojuvard)" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <p className="adm-muted adm-chart-empty">So'nggi 6 oyda savdo bo'lmagan.</p>
+          )}
+        </section>
+
+        <section className="adm-panel">
+          <div className="adm-panel-head">
+            <h2 className="adm-panel-title">So'nggi buyurtmalar</h2>
+            <button type="button" className="adm-link" onClick={() => go('orders')}>Hammasi</button>
+          </div>
+          {recent.length === 0 ? (
+            <p className="adm-muted">Hali buyurtma yo'q.</p>
+          ) : (
+            <ul className="adm-mini-list">
+              {recent.map((o) => (
+                <li key={o._id}>
+                  <span className="adm-mini-main">
+                    <strong>{o.customer?.name}</strong>
+                    <small>{o.orderNumber || shortId(o._id)} · {fmtDate(o.createdAt)}</small>
+                  </span>
+                  <span className="adm-mini-side">
+                    <strong>{fmtMoney(o.totalAmount)}</strong>
+                    <Pill tone={ORDER_STATUS[o.status]?.tone}>{ORDER_STATUS[o.status]?.label || o.status}</Pill>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import ContentLoader from 'react-content-loader';
 
 // Common CSS class style helper is defined in index.css:
@@ -6,7 +6,7 @@ import ContentLoader from 'react-content-loader';
 // We use inline animation to make it fully self-contained.
 const pulseStyle = {
   animation: 'pulse 1.5s infinite ease-in-out',
-  background: 'var(--bg-tertiary, #f3f4f6)',
+  background: 'var(--bg-tertiary, var(--bg-tertiary))',
   borderRadius: '4px'
 };
 
@@ -52,8 +52,8 @@ export const ProductCardSkeleton = ({ viewMode = 'grid' }) => {
             height="100%"
             viewBox="0 0 320 360"
             preserveAspectRatio="xMidYMid slice"
-            backgroundColor="var(--bg-tertiary, #f3f4f6)"
-            foregroundColor="var(--bg-secondary, #e5e7eb)"
+            backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+            foregroundColor="var(--bg-secondary, var(--border-light))"
             style={{ width: "100%", height: "100%", display: "block" }}
           >
             {/* Image at top */}
@@ -102,8 +102,8 @@ export const ProductCardSkeleton = ({ viewMode = 'grid' }) => {
           height="100%"
           viewBox="0 0 800 130"
           preserveAspectRatio="xMidYMid slice"
-          backgroundColor="var(--bg-tertiary, #f3f4f6)"
-          foregroundColor="var(--bg-secondary, #e5e7eb)"
+          backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+          foregroundColor="var(--bg-secondary, var(--border-light))"
           style={{ width: "100%", height: "130px", display: "block" }}
         >
           {/* Image */}
@@ -148,8 +148,8 @@ export const ProductCardSkeleton = ({ viewMode = 'grid' }) => {
         height="100%"
         viewBox="0 0 260 410"
         preserveAspectRatio="xMidYMid slice"
-        backgroundColor="var(--bg-tertiary, #f3f4f6)"
-        foregroundColor="var(--bg-secondary, #e5e7eb)"
+        backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+        foregroundColor="var(--bg-secondary, var(--border-light))"
         style={{ width: "100%", height: "100%", display: "block" }}
       >
         {/* Product Image */}
@@ -249,8 +249,8 @@ export const ProductDetailSkeleton = () => {
             width="100%"
             height={600}
             viewBox="0 0 320 600"
-            backgroundColor="var(--bg-tertiary, #f3f4f6)"
-            foregroundColor="var(--bg-secondary, #e5e7eb)"
+            backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+            foregroundColor="var(--bg-secondary, var(--border-light))"
             style={{ width: "100%", height: "auto" }}
           >
             {/* Image */}
@@ -293,8 +293,8 @@ export const ProductDetailSkeleton = () => {
             width="100%"
             height={520}
             viewBox="0 0 500 520"
-            backgroundColor="var(--bg-tertiary, #f3f4f6)"
-            foregroundColor="var(--bg-secondary, #e5e7eb)"
+            backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+            foregroundColor="var(--bg-secondary, var(--border-light))"
             style={{ width: "100%", height: "auto", aspectRatio: "1/1.05", borderRadius: "16px" }}
           >
             <rect x="0" y="0" rx="16" ry="16" width="500" height="420" /> 
@@ -310,8 +310,8 @@ export const ProductDetailSkeleton = () => {
             width="100%"
             height={520}
             viewBox="0 0 500 520"
-            backgroundColor="var(--bg-tertiary, #f3f4f6)"
-            foregroundColor="var(--bg-secondary, #e5e7eb)"
+            backgroundColor="var(--bg-tertiary, var(--bg-tertiary))"
+            foregroundColor="var(--bg-secondary, var(--border-light))"
             style={{ width: "100%", height: "auto" }}
           >
             <rect x="0" y="0" rx="12" ry="12" width="140" height="28" />

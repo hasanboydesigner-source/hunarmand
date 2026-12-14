@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hunarmand-v4';
+const CACHE_NAME = 'hunarmand-v5';
 const urlsToCache = [
   '/',
   '/index.html',

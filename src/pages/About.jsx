@@ -1,11 +1,31 @@
 import { Link } from 'react-router-dom';
-import { GiPaintedPottery } from 'react-icons/gi';
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { API_URL } from '../data/constants';
 import { ShieldCheck, Users, Globe, Heart, MapPin, Mail, Phone, ArrowRight, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './About.css';
 
 export default function AboutPage() {
   const { t } = useTranslation();
+  const [live, setLive] = useState(null);
+
+  // Figures come from the live catalogue, never from hard-coded numbers.
+  useEffect(() => {
+    Promise.all([axios.get(`${API_URL}/products`), axios.get(`${API_URL}/auth/craftsmen`)])
+      .then(([p, c]) => {
+        const products = p.data || [];
+        const reviewed = products.filter((x) => x.reviewCount > 0);
+        const avg = reviewed.length ? reviewed.reduce((a, x) => a + x.rating, 0) / reviewed.length : null;
+        setLive({
+          makers: (c.data || []).length,
+          products: products.length,
+          sold: products.reduce((a, x) => a + (x.sold || 0), 0),
+          rating: avg,
+        });
+      })
+      .catch(() => setLive(null));
+  }, []);
 
   const TEAM = [
     { name: 'Hasanboy Nurmuhammadov', role: t('about.role_ceo'), img: '/men.jpg', region: 'Namangan' },
@@ -18,12 +38,13 @@ export default function AboutPage() {
     { icon: <Globe size={24} />, title: t('about.val4_title'), desc: t('about.val4_desc') },
   ];
 
-  const STATS = [
-    { value: '200+', label: t('about.stat1') },
-    { value: '1,500+', label: t('about.stat2') },
-    { value: '12,000+', label: t('about.stat3') },
-    { value: '4.9', label: t('about.stat4'), suffix: '★' },
-  ];
+  const fmt = (n) => new Intl.NumberFormat('uz-UZ').format(n);
+  const STATS = live ? [
+    { value: fmt(live.makers), label: t('about.stat1') },
+    { value: fmt(live.products), label: t('about.stat2') },
+    { value: fmt(live.sold), label: t('about.stat3') },
+    ...(live.rating ? [{ value: live.rating.toFixed(1), label: t('about.stat4'), suffix: '★' }] : []),
+  ] : [];
 
   return (
     <div className="about-page page-with-header">
@@ -43,7 +64,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section className="about-stats">
+      {STATS.length > 0 && <section className="about-stats">
         <div className="container about-stats-grid">
           {STATS.map(s => (
             <div key={s.label} className="about-stat-card">
@@ -52,7 +73,7 @@ export default function AboutPage() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Mission */}
       <section className="about-mission pattern-bg-about">
@@ -71,7 +92,7 @@ export default function AboutPage() {
           <div className="about-mission-img">
             <img src="https://tbc-ornaments.uz/wp-content/uploads/2021/11/1O5A4035@2x-1.jpg" alt="Pottery craftsman at work" />
             <div className="about-mission-badge">
-              <Star size={16} fill="#f59e0b" color="#f59e0b" />
+              <Star size={16} fill="var(--zar)" color="var(--zar)" />
               <strong>4.9</strong>
               <span>12,000+ {t('about.buyer_score')}</span>
             </div>

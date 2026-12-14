@@ -18,7 +18,7 @@ const PAYMENT_METHODS = [
   { id: 'click',  label: 'Click',   color: '#4CAF50' },
   { id: 'uzcard', label: 'Uzcard',  color: '#e84393' },
   { id: 'humo',   label: 'Humo',    color: '#ff6600' },
-  { id: 'cod',    label: 'Naqd pul (Yetkazib berganda)', color: '#6b7280' },
+  { id: 'cod',    label: 'Naqd pul (Yetkazib berganda)', color: 'var(--text-muted)' },
 ];
 
 export default function CheckoutPage() {
@@ -80,59 +80,27 @@ export default function CheckoutPage() {
   const shipping  = delivery === 'express' ? 60000 : subtotal > 500000 ? 0 : 30000;
   const total     = subtotal + shipping;
 
+  const [placing, setPlacing] = useState(false);
+
   const handleOrder = async () => {
+    if (placing) return;
+    setPlacing(true);
     try {
-      // Bitta xaridda har xil hunarmandlar bo'lishi mumkin, ularni guruhlaymiz
-      const ordersByCraftsman = {};
-      
-      items.forEach(item => {
-        const craftsmanId = typeof item.craftsman === 'object' ? (item.craftsman._id || item.craftsman.id) : item.craftsman;
-        if (!craftsmanId) return; // Hunarmandi yo'q mahsulot bo'lmasligi kerak
-        
-        if (!ordersByCraftsman[craftsmanId]) {
-          ordersByCraftsman[craftsmanId] = { items: [], totalAmount: 0 };
-        }
-        
-        ordersByCraftsman[craftsmanId].items.push({
-          product: item._id || item.id,
-          title: item.title,
-          image: item.image,
-          price: item.price,
-          quantity: item.quantity
-        });
-        ordersByCraftsman[craftsmanId].totalAmount += (item.price * item.quantity);
+      const { data } = await axios.post(`${API_URL}/orders`, {
+        customer: address,
+        items: items.map(i => ({ product: i._id || i.id, quantity: i.quantity })),
+        paymentMethod: payMethod,
+        deliveryMethod: delivery,
       });
-
-      const craftsmanIds = Object.keys(ordersByCraftsman);
-      if (craftsmanIds.length > 0) {
-        // Yetkazib berish narxini birinchi buyurtmaga qo'shamiz (yoki hammaga bo'lib yuborish mumkin)
-        ordersByCraftsman[craftsmanIds[0]].totalAmount += shipping;
-      }
-
-      // API ga yuborish — response dan real orderNumber ni olamiz
-      const results = await Promise.all(
-        craftsmanIds.map(cId =>
-          axios.post(`${API_URL}/orders`, {
-            customer: address,
-            customerId: user?.id,
-            items: ordersByCraftsman[cId].items,
-            craftsmanId: cId,
-            totalAmount: ordersByCraftsman[cId].totalAmount,
-            paymentMethod: payMethod,
-            deliveryMethod: delivery
-          })
-        )
-      );
-
-      const nums = results.map(r => r.data?.orderNumber || r.data?._id?.slice(-6).toUpperCase()).filter(Boolean);
-      setOrderNumbers(nums);
+      setOrderNumbers(data.orders.map(o => o.orderNumber));
       clearCart();
       setOrdered(true);
-      toast.success("Buyurtmangiz qabul qilindi! ✅");
-      setTimeout(() => navigate('/profile/orders'), 4000);
+      toast.success("Buyurtmangiz qabul qilindi");
+      setTimeout(() => navigate("/profile/orders"), 4000);
     } catch (err) {
-      console.error(err);
-      toast.error("Buyurtma berishda xatolik yuz berdi");
+      toast.error(err.response?.data?.message || "Buyurtma berib bo'lmadi. Internet aloqasini tekshirib, qayta urinib ko'ring");
+    } finally {
+      setPlacing(false);
     }
   };
 
@@ -143,7 +111,7 @@ export default function CheckoutPage() {
         <h1>Buyurtma qabul qilindi!</h1>
         <p>Buyurtmangiz muvaffaqiyatli rasmiylashtirildi. Hunarmand tez orada siz bilan bog'lanadi.</p>
         {orderNumbers.map((num, i) => (
-          <p key={i} className="order-num">Buyurtma #{num}</p>
+          <p key={i} className="order-num">Buyurtma {num}</p>
         ))}
         <p className="redirect-hint">Buyurtmalar sahifasiga yo'naltirilmoqda...</p>
       </div>
@@ -284,7 +252,7 @@ export default function CheckoutPage() {
               </div>
               <div className="step-nav">
                 <button className="btn btn-secondary" onClick={()=>setStep(2)}>Orqaga</button>
-                <button className="btn btn-primary btn-lg" onClick={handleOrder}>
+                <button className="btn btn-primary btn-lg" onClick={handleOrder} disabled={placing} aria-busy={placing}>
                   <CheckCircle2 size={16}/> Buyurtma berish — {formatPrice(total)}
                 </button>
               </div>

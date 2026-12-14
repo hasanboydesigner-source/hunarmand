@@ -78,7 +78,7 @@
   flex-direction: column;
 }
 .cat-card:hover {
-  box-shadow: 4px 4px 0 #e1e1e1;
+  box-shadow: 4px 4px 0 var(--border-light);
 }
 
 .cat-card-img-wrap {

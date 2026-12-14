@@ -1,170 +1,97 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import {
-  MOCK_PRODUCTS,
-  MOCK_CRAFTSMEN,
-  MOCK_USERS,
-  ORDER_STATUSES,
-  API_URL
-} from "../data/constants";
+import { toast } from 'react-toastify';
+import { API_URL } from '../data/constants';
 
-import { useAuthStore } from "../store/useStore";
+const errorText = (err, fallback) => err.response?.data?.message || fallback;
 
-const INITIAL_ORDERS = [];
-
-export function useAdminData(addToast) {
+// All admin data and actions. The auth token is attached globally (src/lib/http.js).
+export function useAdminData() {
   const [users, setUsers] = useState([]);
   const [products, setProducts] = useState([]);
-  const [craftsmen, setCraftsmen] = useState([]);
   const [orders, setOrders] = useState([]);
-  
-  const token = useAuthStore((state) => state.token);
-  const config = { headers: { Authorization: `Bearer ${token}` } };
+  const [status, setStatus] = useState('loading'); // loading | ready | error
 
-  useEffect(() => {
-    const fetchAdminData = async () => {
-      if (!token) return;
-      try {
-        const [uRes, pRes, oRes] = await Promise.all([
-          axios.get(`${API_URL}/admin/users`, config).catch(() => ({ data: [] })),
-          axios.get(`${API_URL}/admin/products`, config).catch(() => ({ data: [] })),
-          axios.get(`${API_URL}/orders`, config).catch(() => ({ data: [] }))
-        ]);
-        
-        setUsers(uRes.data);
-        setProducts(pRes.data);
-        // Extract craftsmen from users for the Craftsmen tab
-        setCraftsmen(uRes.data.filter(u => u.role === 'craftsman'));
-        setOrders(oRes.data);
-      } catch (err) {
-        console.error("Error fetching admin data:", err);
-      }
-    };
-    fetchAdminData();
-  }, [token]);
-
-  const [settings, setSettings] = useState(() => {
-    const saved = localStorage.getItem("hunarmand_admin_settings");
-    return saved
-      ? JSON.parse(saved)
-      : {
-          commissionStandard: "8",
-          commissionPremium: "5",
-          shippingStandard: "30000",
-          shippingFreeLimit: "500000",
-          smtpServer: "smtp.gmail.com",
-          smtpPort: "587",
-          smsApiKey: "****",
-          smsSenderName: "HUNARMAND",
-        };
-  });
-
-  const handleToggleUserStatus = async (userId) => {
-    const u = users.find(u => u._id === userId || u.id === userId);
-    if (!u) return;
+  const load = useCallback(async () => {
+    setStatus('loading');
     try {
-      await axios.put(`${API_URL}/admin/users/${userId}/status`, {}, config);
-      const newStatus = u.status === 'active' ? 'banned' : 'active';
-      const updated = users.map(usr =>
-        (usr._id === userId || usr.id === userId) ? { ...usr, status: newStatus } : usr
-      );
-      setUsers(updated);
-      addToast(
-        newStatus === 'banned' ? `${u.name} bloklandi!` : `${u.name} blokdan chiqarildi!`,
-        newStatus === 'banned' ? 'error' : 'success'
-      );
+      const [u, p, o] = await Promise.all([
+        axios.get(`${API_URL}/admin/users`),
+        axios.get(`${API_URL}/admin/products`),
+        axios.get(`${API_URL}/orders`),
+      ]);
+      setUsers(u.data || []);
+      setProducts(p.data || []);
+      setOrders(o.data || []);
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const patchUser = (id, patch) => setUsers((list) => list.map((u) => (u._id === id ? { ...u, ...patch } : u)));
+  const patchProduct = (id, patch) => setProducts((list) => list.map((p) => (p._id === id ? { ...p, ...patch } : p)));
+
+  const toggleBan = async (user) => {
+    try {
+      const { data } = await axios.put(`${API_URL}/admin/users/${user._id}/status`);
+      patchUser(user._id, { status: data.status });
+      toast.success(data.status === 'banned' ? `${user.name} bloklandi` : `${user.name} blokdan chiqarildi`);
     } catch (err) {
-      addToast('Foydalanuvchi holatini yangilashda xatolik', 'error');
+      toast.error(errorText(err, "Holatni o'zgartirib bo'lmadi"));
     }
   };
 
-  const handleApproveProduct = async (prodId) => {
+  const toggleVerify = async (user) => {
     try {
-      // Assuming we have this endpoint in the product routes or we can just use regular PUT /products/:id
-      // but let's just use the regular PUT for products or we could add it to admin routes
-      addToast(`Mahsulotni tasdiqlash hozircha qo'shilmagan (Barchasi avtomatik tasdiqlanadi)`, 'info');
+      const { data } = await axios.put(`${API_URL}/admin/users/${user._id}/verify`);
+      patchUser(user._id, { isVerified: data.isVerified });
+      toast.success(data.isVerified ? `${user.shopName || user.name} tasdiqlandi` : 'Tasdiq bekor qilindi');
     } catch (err) {
-      addToast('Mahsulotni tasdiqlashda xatolik', 'error');
+      toast.error(errorText(err, "Tasdiqlashni o'zgartirib bo'lmadi"));
     }
   };
 
-  const handleRejectProduct = async (prodId) => {
-    addToast(`Mahsulotni rad etish hozircha qo'shilmagan`, 'info');
-  };
-
-  const handleDeleteProduct = async (prodId) => {
-    if (window.confirm("Haqiqatan ham ushbu mahsulotni platformadan o'chirmoqchisiz?")) {
-      try {
-        await axios.delete(`${API_URL}/admin/products/${prodId}`, config);
-        setProducts(products.filter(p => p._id !== prodId && p.id !== prodId));
-        addToast("Mahsulot o'chirildi!", 'info');
-      } catch (err) {
-        addToast("O'chirishda xatolik yuz berdi", 'error');
-      }
-    }
-  };
-
-  const handleVerifyCraftsman = async (craftId) => {
+  const setProductStatus = async (product, nextStatus, reason) => {
     try {
-      await axios.put(`${API_URL}/admin/users/${craftId}/verify`, {}, config);
-      
-      // Update both craftsmen and users array
-      const c = craftsmen.find(c => c._id === craftId || c.id === craftId);
-      const isVerifiedNow = !c.isVerified;
-      
-      const updatedCraftsmen = craftsmen.map(cr =>
-        (cr._id === craftId || cr.id === craftId) ? { ...cr, isVerified: isVerifiedNow } : cr
-      );
-      setCraftsmen(updatedCraftsmen);
-      
-      const updatedUsers = users.map(u => 
-        (u._id === craftId || u.id === craftId) ? { ...u, isVerified: isVerifiedNow } : u
-      );
-      setUsers(updatedUsers);
-      
-      addToast(`"${c?.name}" sertifikati o'zgartirildi!`, 'success');
+      const { data } = await axios.put(`${API_URL}/admin/products/${product._id}/status`, { status: nextStatus, reason });
+      patchProduct(product._id, { status: data.status, rejectReason: data.rejectReason });
+      toast.success(nextStatus === 'approved' ? 'Mahsulot tasdiqlandi' : nextStatus === 'rejected' ? 'Mahsulot rad etildi' : 'Moderatsiyaga qaytarildi');
+      return true;
     } catch (err) {
-      addToast('Hunarmandni tasdiqlashda xatolik', 'error');
+      toast.error(errorText(err, "Mahsulot holatini o'zgartirib bo'lmadi"));
+      return false;
     }
   };
 
-  const handleUpdateOrderStatus = async (orderId, newStatus) => {
+  const deleteProduct = async (product) => {
     try {
-      await axios.put(`${API_URL}/orders/${orderId}/status`, { status: newStatus });
-      const updated = orders.map((o) =>
-        o._id === orderId || o.id === orderId ? { ...o, status: newStatus } : o,
-      );
-      setOrders(updated);
-      addToast(
-        `Buyurtma holati yangilandi: ${ORDER_STATUSES[newStatus]?.label}`,
-        "success",
-      );
-    } catch(err) {
-      addToast("Xatolik yuz berdi", "error");
+      await axios.delete(`${API_URL}/admin/products/${product._id}`);
+      setProducts((list) => list.filter((p) => p._id !== product._id));
+      toast.success("Mahsulot o'chirildi");
+      return true;
+    } catch (err) {
+      toast.error(errorText(err, "Mahsulotni o'chirib bo'lmadi"));
+      return false;
     }
   };
 
-  const handleSaveSettings = (newSettings, section) => {
-    setSettings(newSettings);
-    localStorage.setItem(
-      "hunarmand_admin_settings",
-      JSON.stringify(newSettings),
-    );
-    addToast(`"${section}" muvaffaqiyatli saqlandi!`, "success");
+  const updateOrderStatus = async (order, nextStatus) => {
+    try {
+      const { data } = await axios.put(`${API_URL}/orders/${order._id}/status`, { status: nextStatus });
+      setOrders((list) => list.map((o) => (o._id === order._id ? data : o)));
+      toast.success('Buyurtma holati yangilandi');
+      return data;
+    } catch (err) {
+      toast.error(errorText(err, "Buyurtma holatini o'zgartirib bo'lmadi"));
+      return null;
+    }
   };
 
   return {
-    users,
-    handleToggleUserStatus,
-    products,
-    handleApproveProduct,
-    handleRejectProduct,
-    handleDeleteProduct,
-    craftsmen,
-    handleVerifyCraftsman,
-    orders,
-    handleUpdateOrderStatus,
-    settings,
-    handleSaveSettings,
+    users, products, orders, status, reload: load,
+    toggleBan, toggleVerify, setProductStatus, deleteProduct, updateOrderStatus,
   };
 }

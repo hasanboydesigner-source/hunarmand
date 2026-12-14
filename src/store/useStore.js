@@ -92,7 +92,7 @@ export const useWishlistStore = create(
 
 /* ─── UI Store ───────────────────────────────────────────────── */
 export const useUIStore = create((set) => ({
-  theme: 'light',
+  theme: typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
   sidebarOpen: false,
   searchOpen: false,
   productsLoaded: false,
@@ -115,6 +115,7 @@ export const useUIStore = create((set) => ({
         void document.documentElement.offsetHeight; // reflow
         document.documentElement.classList.remove('disable-css-transitions');
       }
+      try { localStorage.setItem('hunarmand-theme', JSON.stringify(next)); } catch { /* storage unavailable */ }
       return { theme: next };
     }),
   toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),

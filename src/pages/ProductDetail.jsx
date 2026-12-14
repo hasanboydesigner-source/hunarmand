@@ -7,17 +7,13 @@ import 'swiper/css/navigation';
 import 'swiper/css/thumbs';
 import 'swiper/css/free-mode';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { MOCK_PRODUCTS, MOCK_REVIEWS, CATEGORIES, formatPrice, getDiscount, getInitials, MOCK_CRAFTSMEN, API_URL } from '../data/constants';
+import { MOCK_PRODUCTS, CATEGORIES, formatPrice, getDiscount, MOCK_CRAFTSMEN, API_URL } from '../data/constants';
 import { useCartStore, useWishlistStore, useAuthStore } from '../store/useStore';
 import ProductCard from '../components/ProductCard';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import CategoryIcon from '../components/CategoryIcon';
 import { toast } from 'react-toastify';
-import {
-  Star, Heart, ShoppingCart, Zap, Share2, Flag, MapPin,
-  Package, Clock, Shield, ChevronRight, MessageCircle, ExternalLink,
-  ChevronLeft, Plus, Minus, CheckCircle2, Truck, RotateCcw, Send, X, ShieldCheck, Box
-} from 'lucide-react';
+import { Star, Heart, ShoppingCart, Zap, MapPin, Package, Clock, Shield, ChevronRight, MessageCircle, ExternalLink, Plus, Minus, CheckCircle2, Truck, RotateCcw, Send, X, ShieldCheck, Box } from 'lucide-react';
 import './ProductDetail.css';
 
 export default function ProductDetailPage() {
@@ -35,6 +31,15 @@ export default function ProductDetailPage() {
   const [activeTab, setActiveTab] = useState('desc');
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [show3D, setShow3D] = useState(false);
+
+  // Load the 3D viewer only when a shopper asks for it.
+  useEffect(() => {
+    if (!show3D || customElements.get('model-viewer')) return;
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js';
+    document.head.appendChild(script);
+  }, [show3D]);
 
   // Review Form
   const [reviewForm, setReviewForm] = useState({ rating: 5, author: '', text: '' });
@@ -75,18 +80,18 @@ export default function ProductDetailPage() {
     const enrichedCraftsman = typeof c === 'object' ? {
       ...c,
       coverImage: c.coverImage || mockC?.coverImage || coverImageFallback,
-      rating: c.rating || mockC?.rating || 4.8,
-      reviewCount: c.reviewCount || mockC?.reviewCount || 15,
-      totalSales: c.totalSales || mockC?.totalSales || 24,
-      yearsExp: c.yearsExp || mockC?.yearsExp || 5,
-      responseTime: c.responseTime || mockC?.responseTime || '< 2 soat',
-      totalProducts: c.totalProducts || mockC?.totalProducts || 8,
+      rating: c.rating || 0,
+      reviewCount: c.reviewCount || 0,
+      totalSales: c.totalSales || 0,
+      yearsExp: c.yearsExp || 0,
+      responseTime: c.responseTime || null,
+      totalProducts: c.totalProducts || 0,
     } : c;
 
     return {
       ...pData,
-      rating: pData.rating || mockC?.rating || 5,
-      reviewCount: pData.reviewCount || mockC?.reviewCount || 12,
+      rating: pData.rating || 0,
+      reviewCount: pData.reviewCount || 0,
       craftsman: enrichedCraftsman
     };
   };
@@ -254,7 +259,6 @@ export default function ProductDetailPage() {
     }
   };
 
-  const craftsmanCat = CATEGORIES.find((c) => c.id === product.craftsman?.specialty || c.id === product.category);
 
   return (
     <div className="pd-page page-with-header pattern-bg-dark">
@@ -277,7 +281,7 @@ export default function ProductDetailPage() {
         <div className="pd-gallery" style={{ minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>
           <div className="pd-main-img" style={{ overflow: 'hidden', maxWidth: '100%' }}>
             {show3D && product.model3DUrl ? (
-              <div style={{ width: '100%', height: '100%', minHeight: '400px', background: '#f5f5f5', borderRadius: '12px' }}>
+              <div style={{ width: '100%', height: '100%', minHeight: '400px', background: 'var(--bg-tertiary)', borderRadius: '12px' }}>
                 <model-viewer
                   src={product.model3DUrl}
                   ios-src={product.model3DUrl}
@@ -315,7 +319,7 @@ export default function ProductDetailPage() {
               <button 
                 className="pd-3d-toggle-btn"
                 onClick={() => setShow3D(!show3D)}
-                style={{ position: 'absolute', bottom: '16px', left: '16px', zIndex: 10, background: show3D ? '#1a1a1a' : '#c97a22', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '50px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '500', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
+                style={{ position: 'absolute', bottom: '16px', left: '16px', zIndex: 10, background: show3D ? 'var(--text-primary)' : 'var(--brand-500)', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '50px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '500', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
               >
                 <Box size={16} /> {show3D ? "Rasmni ko'rish" : "3D (AR) ko'rish"}
               </button>
@@ -360,7 +364,7 @@ export default function ProductDetailPage() {
           <div className="pd-rating-row">
             <div className="stars">
               {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={15} fill={s <= Math.round(product.rating) ? '#f59e0b' : 'none'} color="#f59e0b" />
+                <Star key={s} size={15} fill={s <= Math.round(product.rating) ? 'var(--zar)' : 'none'} color="var(--zar)" />
               ))}
             </div>
             <span className="pd-rating-num">{Number(product.rating || 0).toFixed(1)}</span>
@@ -431,8 +435,8 @@ export default function ProductDetailPage() {
           {/* Guarantees */}
           <div className="pd-guarantees">
             <div className="pd-guarantee" style={{ background: 'rgba(201, 122, 34, 0.05)', border: '1px solid rgba(201, 122, 34, 0.2)', padding: '12px', borderRadius: '8px' }}>
-              <ShieldCheck size={20} color="#c97a22" />
-              <span style={{ color: '#c97a22', fontWeight: 500 }}>Haqiqiylik Sertifikati bilan ta'minlanadi</span>
+              <ShieldCheck size={20} color="var(--brand-500)" />
+              <span style={{ color: 'var(--brand-500)', fontWeight: 500 }}>Haqiqiylik Sertifikati bilan ta'minlanadi</span>
             </div>
             <div className="pd-guarantee"><Truck size={16} /><span>O'zbekiston bo'ylab yetkazib berish</span></div>
             <div className="pd-guarantee"><RotateCcw size={16} /><span>14 kun ichida qaytarish kafolati</span></div>
@@ -450,7 +454,7 @@ export default function ProductDetailPage() {
                 </div>
                 <p className="cc-region"><MapPin size={12} /> {product.craftsman?.region}</p>
                 <div className="cc-rating">
-                  <Star size={12} fill="#f59e0b" color="#f59e0b" />
+                  <Star size={12} fill="var(--zar)" color="var(--zar)" />
                   <span>{Number(product.craftsman?.rating || 0).toFixed(1)}</span>
                 </div>
               </div>
@@ -517,7 +521,7 @@ export default function ProductDetailPage() {
                 <div className="reviews-score">
                   <span className="big-score">{Number(product.rating || 0).toFixed(1)}</span>
                   <div className="stars">
-                    {[1, 2, 3, 4, 5].map(s => <Star key={s} size={20} fill={s <= Math.round(product.rating) ? '#f59e0b' : 'none'} color="#f59e0b" />)}
+                    {[1, 2, 3, 4, 5].map(s => <Star key={s} size={20} fill={s <= Math.round(product.rating) ? 'var(--zar)' : 'none'} color="var(--zar)" />)}
                   </div>
                   <p>{product.reviewCount} ta sharh</p>
                 </div>
@@ -534,7 +538,7 @@ export default function ProductDetailPage() {
                           <strong>{r.author}</strong>
                         </div>
                         <div className="stars">
-                          {[1, 2, 3, 4, 5].map(s => <Star key={s} size={11} fill={s <= r.rating ? '#f59e0b' : 'none'} color="#f59e0b" />)}
+                          {[1, 2, 3, 4, 5].map(s => <Star key={s} size={11} fill={s <= r.rating ? 'var(--zar)' : 'none'} color="var(--zar)" />)}
                         </div>
                       </div>
                       <span className="review-date">{new Date(r.createdAt || Date.now()).toLocaleDateString('uz-UZ')}</span>
@@ -545,10 +549,10 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Add Review Form */}
-              <div className="add-review-section" style={{ marginTop: '30px', padding: '20px', background: '#f9fafb', borderRadius: '12px' }}>
+              <div className="add-review-section" style={{ marginTop: '30px', padding: '20px', background: 'var(--bg-secondary)', borderRadius: '12px' }}>
                 {user && reviews.some(r => r.author === user.name || r.userId === user.id) ? (
                   <div style={{ textAlign: 'center', padding: '16px 0', color: '#888' }}>
-                    <CheckCircle2 size={28} color="#c97a22" style={{ marginBottom: 8 }}/>
+                    <CheckCircle2 size={28} color="var(--brand-500)" style={{ marginBottom: 8 }}/>
                     <p style={{ fontWeight: 600, color: '#333', marginBottom: 4 }}>Siz allaqachon sharh qoldirdingiz</p>
                     <p style={{ fontSize: 13, margin: 0 }}>Har bir mahsulotga faqat bir marta sharh yoziladi.</p>
                   </div>
@@ -559,8 +563,8 @@ export default function ProductDetailPage() {
                       {[1, 2, 3, 4, 5].map(s => (
                         <Star
                           key={s} size={24}
-                          fill={s <= reviewForm.rating ? '#f59e0b' : 'none'}
-                          color={s <= reviewForm.rating ? '#f59e0b' : '#d1d5db'}
+                          fill={s <= reviewForm.rating ? 'var(--zar)' : 'none'}
+                          color={s <= reviewForm.rating ? 'var(--zar)' : '#d1d5db'}
                           onClick={() => setReviewForm(prev => ({ ...prev, rating: s }))}
                           style={{ cursor: 'pointer' }}
                         />

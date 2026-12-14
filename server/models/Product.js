@@ -5,6 +5,8 @@ const reviewSchema = new mongoose.Schema({
   rating: { type: Number, required: true },
   text: { type: String, required: true },
   helpful: { type: Number, default: 0 },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  reply: { type: String },
 }, { timestamps: true });
 
 const productSchema = new mongoose.Schema({
@@ -32,6 +34,9 @@ const productSchema = new mongoose.Schema({
     required: true
   }
 }, { timestamps: true });
+
+productSchema.index({ craftsman: 1 });
+productSchema.index({ status: 1, createdAt: -1 });
 
 const Product = mongoose.model('Product', productSchema);
 export default Product;

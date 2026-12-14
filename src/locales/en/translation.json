@@ -105,7 +105,7 @@
     "join_craftsman": "Join as a Craftsman",
     "stat1": "Craftsmen",
     "stat2": "Products",
-    "stat3": "Orders",
+    "stat3": "Pieces sold",
     "stat4": "Average Rating"
   },
   "auth": {
@@ -247,5 +247,48 @@
     "stat_sales": "Sales",
     "stat_experience": "Years of exp",
     "default_bio": "Welcome to our workshop!"
+  },
+  "home2": {
+    "hero_title": "Things made by a master’s hand",
+    "hero_sub": "Rishton ceramics, Bukhara gold embroidery, Margilan atlas silk and Chust knives — straight from the people who made them, with no middlemen.",
+    "hero_cta": "Browse the catalogue",
+    "hero_cta2": "Meet the makers",
+    "fact_makers": "makers",
+    "fact_items": "pieces",
+    "fact_crafts": "crafts",
+    "crafts_title": "Crafts",
+    "crafts_all": "All crafts",
+    "items_count_one": "{{count}} piece",
+    "items_count_other": "{{count}} pieces",
+    "coming_soon": "Coming soon",
+    "featured_title": "On sale now",
+    "featured_all": "Full catalogue",
+    "load_error": "The catalogue didn’t load. Check your connection and refresh the page.",
+    "retry": "Reload",
+    "empty_catalog": "The catalogue is still filling up. Be one of the first makers.",
+    "makers_title": "Workshops",
+    "makers_all": "All makers",
+    "steps_title": "How buying works",
+    "step1_t": "Choose a piece",
+    "step1_d": "Every product page names the maker, the material and how long it takes to make.",
+    "step2_t": "The maker prepares it",
+    "step2_d": "Your order goes straight to the maker. You can message them with questions.",
+    "step3_t": "We deliver",
+    "step3_d": "Anywhere in Uzbekistan in 3–5 days, or 1–2 days with express.",
+    "step4_t": "You get a certificate",
+    "step4_d": "Every delivered piece comes with a certificate of authenticity that anyone can verify.",
+    "join_title": "Show your craft to all of Uzbekistan",
+    "join_text": "Opening a workshop is free. Add products, manage orders and talk to buyers directly.",
+    "join_cta": "Open a workshop"
+  },
+  "mobile_nav": {
+    "wishlist": "Saved",
+    "label": "Bottom menu"
+  },
+  "not_found": {
+    "title": "This page doesn’t exist",
+    "text": "The link may be outdated or the address mistyped. Continue from the home page or the catalogue.",
+    "home": "Home",
+    "catalog": "Catalogue"
   }
 }

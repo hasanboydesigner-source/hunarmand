@@ -1,177 +1,184 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
-import User from '../models/User.js';
+import { protect, authorize, isOwnerOrAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// @route GET /api/products
-router.get('/', async (req, res) => {
+const CRAFTSMAN_PUBLIC = 'name region shopName isVerified whatsapp';
+const EDITABLE = ['title', 'description', 'price', 'inStock', 'category', 'image', 'images', 'sku', 'preparationTime', 'material', 'model3DUrl'];
+
+const validId = (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Mahsulot topilmadi' });
+  next();
+};
+
+const pickEditable = (body) => {
+  const out = {};
+  for (const key of EDITABLE) if (body[key] !== undefined) out[key] = body[key];
+  if (out.price !== undefined) out.price = Math.max(0, Number(out.price) || 0);
+  if (out.inStock !== undefined) out.inStock = Math.max(0, Math.floor(Number(out.inStock) || 0));
+  if (out.title !== undefined) out.title = String(out.title).trim();
+  return out;
+};
+
+const recalcRating = (product) => {
+  product.reviewCount = product.reviews.length;
+  product.rating = product.reviews.length
+    ? product.reviews.reduce((acc, r) => acc + r.rating, 0) / product.reviews.length
+    : 0;
+};
+
+// @route GET /api/products  — public catalogue (rejected items hidden)
+// ?craftsman=<id> narrows the list; the owner (or admin) also sees their rejected items.
+router.get('/', async (req, res, next) => {
   try {
-    let products = await Product.find({});
-    
-    // Attempt populate but ignore errors for corrupt records
-    try {
-      await Product.populate(products, { path: 'craftsman', select: 'name region rating' });
-    } catch (popErr) {
-      console.warn("Populate error for some products:", popErr.message);
+    const filter = { status: { $ne: 'rejected' } };
+    if (req.query.craftsman && mongoose.isValidObjectId(req.query.craftsman)) {
+      filter.craftsman = req.query.craftsman;
     }
-    
+    const products = await Product.find(filter)
+      .sort({ createdAt: -1 })
+      .populate('craftsman', CRAFTSMAN_PUBLIC)
+      .lean();
     res.json(products);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
+  }
+});
+
+// @route GET /api/products/mine — everything the signed-in craftsman owns, any status
+router.get('/mine', protect, authorize('craftsman', 'admin'), async (req, res, next) => {
+  try {
+    const products = await Product.find({ craftsman: req.user._id })
+      .sort({ createdAt: -1 })
+      .populate('craftsman', CRAFTSMAN_PUBLIC);
+    res.json(products);
+  } catch (error) {
+    next(error);
   }
 });
 
 // @route GET /api/products/:id
-router.get('/:id', async (req, res) => {
+router.get('/:id', validId, async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Mahsulot topilmadi (Noto\'g\'ri ID formati)' });
-    }
-    let product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
-    
-    try {
-      await product.populate('craftsman', 'name region rating isVerified whatsapp');
-    } catch (popErr) {
-      console.warn("Populate error:", popErr.message);
-    }
-    
+    const product = await Product.findById(req.params.id).populate('craftsman', CRAFTSMAN_PUBLIC);
+    if (!product || product.status === 'rejected') return res.status(404).json({ message: 'Mahsulot topilmadi' });
     res.json(product);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @route POST /api/products/:id/view
-// @desc Increment view count of a product
-router.post('/:id/view', async (req, res) => {
+router.post('/:id/view', validId, async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Mahsulot topilmadi' });
-    }
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      { $inc: { views: 1 } },
-      { new: true }
-    );
+    const product = await Product.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } }, { new: true }).select('views');
     if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
-    res.json({ message: 'Ko\'rilishlar soni oshirildi', views: product.views });
+    res.json({ views: product.views });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
-// @route POST /api/products
-router.post('/', async (req, res) => {
+// @route POST /api/products — craftsman creates a product owned by themself
+router.post('/', protect, authorize('craftsman', 'admin'), async (req, res, next) => {
   try {
-    const { title, price, inStock, category, image, images, craftsmanId, description, sku, preparationTime, material } = req.body;
-    
-    const craftsman = await User.findById(craftsmanId);
-    if (!craftsman || (craftsman.role !== 'craftsman' && craftsman.role !== 'admin')) {
-      return res.status(400).json({ message: 'Ruxsat yo\'q yoki hunarmand topilmadi' });
+    const data = pickEditable(req.body);
+    if (!data.title || data.price === undefined || !data.category || !data.image) {
+      return res.status(400).json({ message: "Nomi, narxi, kategoriyasi va rasmi bo'lishi shart" });
     }
-
-    const product = new Product({
-      title,
-      price,
-      inStock,
-      category,
-      image,
-      images: images || [image],
-      description,
-      sku,
-      preparationTime,
-      material,
-      craftsman: craftsman._id
+    const product = await Product.create({
+      ...data,
+      images: data.images?.length ? data.images : [data.image],
+      craftsman: req.user._id,
+      status: req.user.role === 'admin' ? 'approved' : 'pending',
     });
-
-    const createdProduct = await product.save();
-    await createdProduct.populate('craftsman', 'name region rating');
-    res.status(201).json(createdProduct);
+    await product.populate('craftsman', CRAFTSMAN_PUBLIC);
+    res.status(201).json(product);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
-// @route PUT /api/products/:id
-router.put('/:id', async (req, res) => {
+// @route PUT /api/products/:id — owner or admin
+router.put('/:id', protect, validId, async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Mahsulot topilmadi (Noto\'g\'ri ID formati)' });
-    }
-    const { title, price, inStock, category, image, images, description, sku, preparationTime, material } = req.body;
     const product = await Product.findById(req.params.id);
-
-    if (product) {
-      product.title = title || product.title;
-      product.price = price !== undefined ? price : product.price;
-      product.inStock = inStock !== undefined ? inStock : product.inStock;
-      product.category = category || product.category;
-      product.image = image || product.image;
-      if (images) product.images = images;
-      product.description = description !== undefined ? description : product.description;
-      product.sku = sku !== undefined ? sku : product.sku;
-      product.preparationTime = preparationTime !== undefined ? preparationTime : product.preparationTime;
-      product.material = material !== undefined ? material : product.material;
-
-      const updatedProduct = await product.save();
-      // Populate craftsman before sending back so UI doesn't lose it
-      await updatedProduct.populate('craftsman', 'name region rating');
-      res.json(updatedProduct);
-    } else {
-      res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (!isOwnerOrAdmin(req.user, product.craftsman)) {
+      return res.status(403).json({ message: "Bu mahsulotni tahrirlashga ruxsatingiz yo'q" });
     }
+    Object.assign(product, pickEditable(req.body));
+    // An edited rejected product goes back to moderation.
+    if (product.status === 'rejected' && req.user.role !== 'admin') {
+      product.status = 'pending';
+      product.rejectReason = undefined;
+    }
+    const updated = await product.save();
+    await updated.populate('craftsman', CRAFTSMAN_PUBLIC);
+    res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
-// @route DELETE /api/products/:id
-router.delete('/:id', async (req, res) => {
+// @route DELETE /api/products/:id — owner or admin
+router.delete('/:id', protect, validId, async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(404).json({ message: 'Mahsulot topilmadi (Noto\'g\'ri ID formati)' });
-    }
     const product = await Product.findById(req.params.id);
-    if (product) {
-      await product.deleteOne();
-      res.json({ message: 'Mahsulot o\'chirildi' });
-    } else {
-      res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (!isOwnerOrAdmin(req.user, product.craftsman)) {
+      return res.status(403).json({ message: "Bu mahsulotni o'chirishga ruxsatingiz yo'q" });
     }
+    await product.deleteOne();
+    res.json({ message: "Mahsulot o'chirildi" });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
-// @route   POST /api/products/:id/reviews
-// @desc    Add a review to a product
-router.post('/:id/reviews', async (req, res) => {
+// @route POST /api/products/:id/reviews — one review per signed-in user
+router.post('/:id/reviews', protect, validId, async (req, res, next) => {
   try {
-    const { author, rating, text } = req.body;
+    const rating = Math.round(Number(req.body.rating));
+    const text = String(req.body.text || '').trim();
+    if (!(rating >= 1 && rating <= 5)) return res.status(400).json({ message: "Baho 1 dan 5 gacha bo'lsin" });
+    if (text.length < 3) return res.status(400).json({ message: 'Sharh matnini yozing' });
+
     const product = await Product.findById(req.params.id);
-
-    if (product) {
-      const review = {
-        author,
-        rating: Number(rating),
-        text,
-      };
-
-      product.reviews.push(review);
-      product.reviewCount = product.reviews.length;
-      product.rating = product.reviews.reduce((acc, item) => item.rating + acc, 0) / product.reviews.length;
-
-      await product.save();
-      res.status(201).json({ message: 'Review added' });
-    } else {
-      res.status(404).json({ message: 'Product not found' });
+    if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (String(product.craftsman) === String(req.user._id)) {
+      return res.status(400).json({ message: "O'z mahsulotingizga sharh qoldira olmaysiz" });
     }
+    if (product.reviews.some((r) => String(r.userId) === String(req.user._id))) {
+      return res.status(400).json({ message: 'Siz bu mahsulotga allaqachon sharh qoldirgansiz' });
+    }
+
+    product.reviews.push({ author: req.user.name, userId: req.user._id, rating, text });
+    recalcRating(product);
+    await product.save();
+    res.status(201).json(product.reviews[product.reviews.length - 1]);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
+  }
+});
+
+// @route POST /api/products/:id/reviews/:reviewId/reply — product owner or admin
+router.post('/:id/reviews/:reviewId/reply', protect, validId, async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ message: 'Mahsulot topilmadi' });
+    if (!isOwnerOrAdmin(req.user, product.craftsman)) {
+      return res.status(403).json({ message: "Javob yozishga ruxsatingiz yo'q" });
+    }
+    const review = product.reviews.id(req.params.reviewId);
+    if (!review) return res.status(404).json({ message: 'Sharh topilmadi' });
+    review.reply = String(req.body.text || '').trim();
+    await product.save();
+    res.json(review);
+  } catch (error) {
+    next(error);
   }
 });
 

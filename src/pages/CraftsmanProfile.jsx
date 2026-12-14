@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { MOCK_CRAFTSMEN, MOCK_PRODUCTS, CATEGORIES, API_URL } from '../data/constants';
@@ -96,7 +96,7 @@ export default function CraftsmanProfilePage() {
   const coverImage = firstProductImage || craftsman.coverImage || mockC?.coverImage || coverImageFallback;
   const bio = craftsman.bio || "Salom! Men o'z ishimning ustasiman va mijozlarga eng yaxshi sifatdagi mahsulotlarni taqdim etishga harakat qilaman.";
   const yearsExp = craftsman.yearsExp ?? 0; 
-  const responseTime = craftsman.responseTime || '< 1 soat';
+  const responseTime = craftsman.responseTime || null;
   const totalSales = products.length > 0 ? products.reduce((acc, p) => acc + (p.sold || 0), 0) : 0;
   const rating = craftsman.rating ?? 0;
   const reviewCount = craftsman.reviewCount ?? 0;
@@ -152,9 +152,9 @@ export default function CraftsmanProfilePage() {
             </div>
             <div className="cp-meta-row">
               <span><MapPin size={13}/> {craftsman.region || 'O\'zbekiston'}</span>
-              <span><Star size={13} fill="#f59e0b" color="#f59e0b"/> {Number(rating || 0).toFixed(1)} ({reviewCount} sharh)</span>
+              <span><Star size={13} fill="var(--zar)" color="var(--zar)"/> {Number(rating || 0).toFixed(1)} ({reviewCount} sharh)</span>
               <span><span className="cat-icon-sm"><CategoryIcon name={cat?.icon} size={13} /></span> {cat?.label || craftsman.specialty || 'Hunarmand'}</span>
-              <span><Clock size={13}/> Javob: {responseTime}</span>
+              {responseTime && <span><Clock size={13}/> Javob: {responseTime}</span>}
             </div>
             <div className="cp-stats">
               <div className="cp-stat"><strong>{products.length}</strong><span>Mahsulot</span></div>
@@ -189,7 +189,7 @@ export default function CraftsmanProfilePage() {
               <div className="cp-info-list">
                 <div className="cp-info-item"><Award size={14}/><span>Tajriba: <strong>{yearsExp} yil</strong></span></div>
                 <div className="cp-info-item"><MapPin size={14}/><span>Joylashuv: <strong>{craftsman.region || 'Noma\'lum'}</strong></span></div>
-                <div className="cp-info-item"><Clock size={14}/><span>Javob vaqti: <strong>{responseTime}</strong></span></div>
+                {responseTime && <div className="cp-info-item"><Clock size={14}/><span>Javob vaqti: <strong>{responseTime}</strong></span></div>}
                 <div className="cp-info-item"><ShoppingBag size={14}/><span>Jami sotuv: <strong>{totalSales.toLocaleString()}</strong></span></div>
                 <div className="cp-info-item"><Package size={14}/><span>Ro'yxatga olingan: <strong>{new Date(craftsman.createdAt || Date.now()).getFullYear()}</strong></span></div>
               </div>

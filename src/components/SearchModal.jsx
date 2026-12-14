@@ -120,7 +120,7 @@ export default function SearchModal() {
           <button 
             className="search-camera-btn" 
             onClick={() => fileInputRef.current?.click()}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f5f4f2', border: 'none', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', color: '#c97a22', marginLeft: '8px' }}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-tertiary)', border: 'none', borderRadius: '50%', width: '36px', height: '36px', cursor: 'pointer', color: 'var(--brand-500)', marginLeft: '8px' }}
             title="Rasm orqali qidirish"
           >
             <Camera size={18} />
@@ -143,11 +143,11 @@ export default function SearchModal() {
           {isVisualSearch && visualLoading && (
             <div className="visual-search-loading" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', textAlign: 'center' }}>
               <div style={{ position: 'relative', width: '80px', height: '80px', marginBottom: '20px' }}>
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, border: '4px solid #f5f4f2', borderRadius: '50%' }}></div>
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, border: '4px solid #c97a22', borderRadius: '50%', borderTopColor: 'transparent', animation: 'spin 1s linear infinite' }}></div>
-                <Sparkles size={32} color="#c97a22" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'pulse 1.5s infinite' }} />
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, border: '4px solid var(--bg-tertiary)', borderRadius: '50%' }}></div>
+                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, border: '4px solid var(--brand-500)', borderRadius: '50%', borderTopColor: 'transparent', animation: 'spin 1s linear infinite' }}></div>
+                <Sparkles size={32} color="var(--brand-500)" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', animation: 'pulse 1.5s infinite' }} />
               </div>
-              <h3 style={{ fontSize: '18px', color: '#1a1a1a', margin: '0 0 8px', fontFamily: 'Italiana, serif' }}>AI Analiz Qilmoqda...</h3>
+              <h3 style={{ fontSize: '18px', color: 'var(--text-primary)', margin: '0 0 8px', fontFamily: 'var(--font-display)' }}>AI Analiz Qilmoqda...</h3>
               <p style={{ color: '#666', fontSize: '14px', margin: 0, maxWidth: '280px' }}>Rasmdagi ob'yektning rangi, naqshi va shakli orqali eng o'xshash mahsulotlar qidirilmoqda.</p>
               
               <style dangerouslySetInnerHTML={{__html: `

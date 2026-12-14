@@ -1,4 +1,3 @@
-import React from 'react';
 import { ScrollText, CheckSquare, AlertTriangle, Scale } from 'lucide-react';
 
 export default function TermsPage() {

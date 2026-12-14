@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../data/constants';
-import { ShieldCheck, CheckCircle, MapPin, Calendar, User, Info, ArrowLeft, Download } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { ShieldCheck, MapPin, Calendar, User, Info, ArrowLeft, Download } from 'lucide-react';
+
 import './CertificateVerify.css';
 
 export default function CertificateVerify() {
@@ -11,7 +11,6 @@ export default function CertificateVerify() {
   const [cert, setCert] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     const fetchCertificate = async () => {

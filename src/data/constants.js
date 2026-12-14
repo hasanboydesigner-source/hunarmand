@@ -37,7 +37,9 @@ export const SORT_OPTIONS = [
 export const MOCK_USERS = [];
 
 /* ─── Mock Products ─────────────────────────────────────────── */
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Accepts VITE_API_URL with or without the trailing /api segment.
+const RAW_API = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+export const API_URL = RAW_API.endsWith('/api') ? RAW_API : `${RAW_API}/api`;
 
 export const MOCK_PRODUCTS = [];
 

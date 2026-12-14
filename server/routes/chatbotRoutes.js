@@ -3,19 +3,25 @@ import { GoogleGenAI } from '@google/genai';
 import Groq from 'groq-sdk';
 import Product from '../models/Product.js';
 import dotenv from 'dotenv';
+import { rateLimit } from '../middleware/rateLimit.js';
 dotenv.config();
 
 const router = express.Router();
 
-router.post('/', async (req, res) => {
+router.post('/', rateLimit({ windowMs: 60_000, max: 12 }), async (req, res) => {
   try {
-    const { messages, language } = req.body;
+    const { language } = req.body;
+    if (!Array.isArray(req.body.messages) || req.body.messages.length === 0) {
+      return res.status(400).json({ message: 'Xabar yuboring' });
+    }
+    // Last 12 turns, each trimmed, to bound prompt size and cost.
+    const messages = req.body.messages.slice(-12).map(m => ({ role: m.role, text: String(m.text || '').slice(0, 1500) }));
 
     // Fetch all products to give context to the LLM
-    const products = await Product.find({}).populate('craftsman', 'name shopName');
+    const products = await Product.find({ status: { $ne: 'rejected' }, inStock: { $gt: 0 } }).limit(150).populate('craftsman', 'name shopName');
 
     const productListText = products.map(p =>
-      `- ID: ${p._id}, Nomi: "${p.title}", Narxi: ${p.price} so'm, Kategoriya: ${p.category}, Hunarmand: ${p.craftsman?.shopName || p.craftsman?.name || 'Noma\'lum'}, Rasm URL: ${p.image}. Ta'rif: ${p.description.substring(0, 100)}...`
+      `- ID: ${p._id}, Nomi: "${p.title}", Narxi: ${p.price} so'm, Kategoriya: ${p.category}, Hunarmand: ${p.craftsman?.shopName || p.craftsman?.name || 'Noma\'lum'}, Rasm URL: ${p.image}. Ta'rif: ${(p.description || '').replace(/<[^>]+>/g, '').substring(0, 100)}...`
     ).join('\n');
 
     const langInstruction = language === 'ru'
@@ -166,7 +172,7 @@ ${productListText}
 
   } catch (error) {
     console.error('Chatbot umumiy xatosi:', error);
-    res.status(500).json({ message: 'Chatbotda xatolik yuz berdi.', error: error.message });
+    res.status(500).json({ message: 'Chatbotda xatolik yuz berdi.' });
   }
 });
 

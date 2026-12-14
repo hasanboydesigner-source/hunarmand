@@ -1,41 +1,29 @@
 import express from 'express';
 import Certificate from '../models/Certificate.js';
 import Order from '../models/Order.js';
+import { protect, selfOrAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Get certificate by ID (Public route, anyone with the link can verify)
-router.get('/:certificateId', async (req, res) => {
+// Public: anyone holding the certificate ID can verify it.
+router.get('/:certificateId', async (req, res, next) => {
   try {
-    const cert = await Certificate.findOne({ certificateId: req.params.certificateId })
-      .populate('craftsman', 'name shopName region bio avatar')
+    const cert = await Certificate.findOne({ certificateId: String(req.params.certificateId) })
+      .populate('craftsman', 'name shopName region bio isVerified')
       .populate('product', 'category description');
-
-    if (!cert) {
-      return res.status(404).json({ message: 'Sertifikat topilmadi' });
-    }
-
+    if (!cert) return res.status(404).json({ message: 'Sertifikat topilmadi' });
     res.json(cert);
   } catch (error) {
-    console.error('Certificate fetch error:', error);
-    res.status(500).json({ message: 'Sertifikatni yuklashda xatolik yuz berdi' });
+    next(error);
   }
 });
 
-// Get all certificates for a customer (Protected route usually, but for mock auth we can use customerId from query)
-router.get('/customer/:customerId', async (req, res) => {
+router.get('/customer/:customerId', protect, selfOrAdmin('customerId'), async (req, res, next) => {
   try {
-    // Find orders for this customer
-    const orders = await Order.find({ customerId: req.params.customerId }).select('_id');
-    const orderIds = orders.map(o => o._id);
-
-    const certs = await Certificate.find({ order: { $in: orderIds } })
-      .sort({ createdAt: -1 });
-
-    res.json(certs);
+    const orderIds = await Order.find({ customerId: req.params.customerId }).distinct('_id');
+    res.json(await Certificate.find({ order: { $in: orderIds } }).sort({ createdAt: -1 }));
   } catch (error) {
-    console.error('Customer certificates fetch error:', error);
-    res.status(500).json({ message: 'Xatolik yuz berdi' });
+    next(error);
   }
 });
 

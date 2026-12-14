@@ -105,7 +105,7 @@
     "join_craftsman": "Hunarmand sifatida qo'shiling",
     "stat1": "Hunarmand",
     "stat2": "Mahsulot",
-    "stat3": "Buyurtma",
+    "stat3": "Sotilgan buyum",
     "stat4": "O'rtacha reyting"
   },
   "auth": {
@@ -247,5 +247,48 @@
     "stat_sales": "Sotuv",
     "stat_experience": "Tajriba yili",
     "default_bio": "Ustaxonamizga xush kelibsiz!"
+  },
+  "home2": {
+    "hero_title": "Ustaning qoʻli tekkan buyumlar",
+    "hero_sub": "Rishton kosalari, Buxoro zardoʻzi, Margʻilon atlasi va Chust pichoqlari — vositachisiz, toʻgʻridan-toʻgʻri ularni yasagan ustalardan.",
+    "hero_cta": "Katalogni koʻrish",
+    "hero_cta2": "Ustalar bilan tanishing",
+    "fact_makers": "usta",
+    "fact_items": "buyum",
+    "fact_crafts": "hunar turi",
+    "crafts_title": "Hunar turlari",
+    "crafts_all": "Barcha turlar",
+    "items_count_one": "{{count}} ta buyum",
+    "items_count_other": "{{count}} ta buyum",
+    "coming_soon": "Tez orada",
+    "featured_title": "Hozir sotuvda",
+    "featured_all": "Butun katalog",
+    "load_error": "Katalogni yuklab boʻlmadi. Internet aloqasini tekshirib, sahifani yangilang.",
+    "retry": "Qayta yuklash",
+    "empty_catalog": "Katalog hali toʻldirilmoqda. Birinchi ustalardan biri boʻling.",
+    "makers_title": "Ustaxonalar",
+    "makers_all": "Barcha ustalar",
+    "steps_title": "Xarid qanday amalga oshadi",
+    "step1_t": "Buyumni tanlang",
+    "step1_d": "Har bir buyum sahifasida usta, material va tayyorlanish muddati koʻrsatilgan.",
+    "step2_t": "Usta tayyorlaydi",
+    "step2_d": "Buyurtma toʻgʻridan-toʻgʻri ustaga boradi. Savollaringizni unga yozishingiz mumkin.",
+    "step3_t": "Yetkazib beramiz",
+    "step3_d": "Oʻzbekiston boʻylab 3–5 kunda, tezkor usulda 1–2 kunda.",
+    "step4_t": "Sertifikat olasiz",
+    "step4_d": "Yetkazilgan har bir buyum uchun haqiqiylik sertifikati beriladi. Uni istalgan kishi tekshira oladi.",
+    "join_title": "Qoʻl ishingizni butun Oʻzbekistonga koʻrsating",
+    "join_text": "Ustaxona ochish bepul. Mahsulot qoʻshing, buyurtmalarni boshqaring va xaridorlar bilan toʻgʻridan-toʻgʻri yozishing.",
+    "join_cta": "Ustaxona ochish"
+  },
+  "mobile_nav": {
+    "wishlist": "Sevimlilar",
+    "label": "Pastki menyu"
+  },
+  "not_found": {
+    "title": "Bu sahifa topilmadi",
+    "text": "Havola eskirgan yoki manzilda xato bor. Bosh sahifadan yoki katalogdan davom eting.",
+    "home": "Bosh sahifa",
+    "catalog": "Katalog"
   }
 }

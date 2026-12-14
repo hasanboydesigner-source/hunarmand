@@ -1,8 +1,8 @@
-import { LayoutDashboard, Package, ShoppingBag, Star, MessageCircle, Settings, LogOut, ChevronLeft, Bell, Sparkles } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, Star, MessageCircle, Settings, LogOut, ChevronLeft, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useStore';
 import { toast } from 'react-toastify';
-import { GiPaintedPottery } from 'react-icons/gi';
+
 
 export default function DashboardSidebar({ active, setActive, unreadOrders, unreadMessages, unreadReviews }) {
   const { user, logout } = useAuthStore();

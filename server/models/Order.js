@@ -33,6 +33,8 @@ const orderSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    subtotal: { type: Number },
+    shippingCost: { type: Number, default: 0 },
     totalAmount: { type: Number, required: true },
     status: {
       type: String,
@@ -46,6 +48,9 @@ const orderSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+orderSchema.index({ craftsmanId: 1, createdAt: -1 });
+orderSchema.index({ customerId: 1, createdAt: -1 });
 
 const Order = mongoose.model('Order', orderSchema);
 export default Order;

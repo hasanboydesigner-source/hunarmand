@@ -5,10 +5,10 @@ const STEPS = [
   {
     targetId: 'search-btn',
     icon: Camera,
-    iconColor: '#c97a22',
-    iconBg: '#fff7ed',
-    badgeColor: '#c97a22',
-    badgeBg: '#fff7ed',
+    iconColor: 'var(--brand-500)',
+    iconBg: 'var(--brand-50)',
+    badgeColor: 'var(--brand-500)',
+    badgeBg: 'var(--brand-50)',
     badge: 'Yangi imkoniyat',
     title: 'Rasm orqali qidirish',
     description: "Kerakli mahsulotni tez topish uchun uning rasmini yuklang. Sun'iy intellektimiz unga eng yaqin o'xshash milliy hunarmandchilik buyumlarini topib beradi.",
@@ -93,7 +93,7 @@ export default function OnboardingTour() {
   if (!visible || !rect) return null;
 
   // --- Tooltip positioning (Desktop) ---
-  let tooltipTop = 0;
+  let tooltipTop;
   let tooltipLeft = 0;
 
   if (!isMobile) {
@@ -123,7 +123,7 @@ export default function OnboardingTour() {
   const isLast = step === STEPS.length - 1;
 
   // Styling helpers
-  const brandColor = '#c97a22';
+  const brandColor = 'var(--brand-500)';
 
   return (
     <>
@@ -201,8 +201,8 @@ export default function OnboardingTour() {
                 overflow: 'hidden',
                 boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05)',
                 animation: 'tooltipIn 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-                background: '#fff',
-                border: '1px solid #e4e4e7',
+                background: 'var(--bg-primary)',
+                border: '1px solid var(--border-light)',
                 padding: '16px 18px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -217,8 +217,8 @@ export default function OnboardingTour() {
                 overflow: 'hidden',
                 boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05)',
                 animation: 'tooltipIn 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-                background: '#fff',
-                border: '1px solid #e4e4e7',
+                background: 'var(--bg-primary)',
+                border: '1px solid var(--border-light)',
                 padding: '16px 18px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -233,9 +233,9 @@ export default function OnboardingTour() {
             left: TW / 2 - 6,
             width: 12,
             height: 12,
-            background: '#fff',
-            borderTop: '1px solid #e4e4e7',
-            borderLeft: '1px solid #e4e4e7',
+            background: 'var(--bg-primary)',
+            borderTop: '1px solid var(--border-light)',
+            borderLeft: '1px solid var(--border-light)',
             transform: 'rotate(45deg)',
             zIndex: 1,
           }} />
@@ -247,9 +247,9 @@ export default function OnboardingTour() {
             left: TW / 2 - 6,
             width: 12,
             height: 12,
-            background: '#fff',
-            borderBottom: '1px solid #e4e4e7',
-            borderRight: '1px solid #e4e4e7',
+            background: 'var(--bg-primary)',
+            borderBottom: '1px solid var(--border-light)',
+            borderRight: '1px solid var(--border-light)',
             transform: 'rotate(45deg)',
             zIndex: 1,
           }} />
@@ -293,7 +293,7 @@ export default function OnboardingTour() {
                 {current.badge}
               </span>
               {/* Title */}
-              <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: '#18181b', lineHeight: 1.25 }}>
+              <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.25 }}>
                 {current.title}
               </h3>
             </div>
@@ -308,7 +308,7 @@ export default function OnboardingTour() {
               borderRadius: 6,
               background: 'transparent',
               border: 'none',
-              color: '#a1a1aa',
+              color: 'var(--text-muted)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -316,12 +316,12 @@ export default function OnboardingTour() {
               transition: 'background 0.15s, color 0.15s',
             }}
             onMouseEnter={e => {
-              e.currentTarget.style.background = '#f4f4f5';
-              e.currentTarget.style.color = '#71717a';
+              e.currentTarget.style.background = 'var(--bg-tertiary)';
+              e.currentTarget.style.color = 'var(--text-muted)';
             }}
             onMouseLeave={e => {
               e.currentTarget.style.background = 'transparent';
-              e.currentTarget.style.color = '#a1a1aa';
+              e.currentTarget.style.color = 'var(--text-muted)';
             }}
           >
             <X size={14} />
@@ -332,7 +332,7 @@ export default function OnboardingTour() {
         <p style={{
           margin: '0 0 14px',
           fontSize: 13,
-          color: '#52525b',
+          color: 'var(--text-secondary)',
           lineHeight: 1.6,
           fontWeight: 400,
         }}>
@@ -346,7 +346,7 @@ export default function OnboardingTour() {
               height: 3,
               borderRadius: 2,
               flex: i === step ? 2 : 1,
-              background: i === step ? brandColor : '#e4e4e7',
+              background: i === step ? brandColor : 'var(--border-light)',
               transition: 'all 0.3s ease',
             }} />
           ))}
@@ -355,7 +355,7 @@ export default function OnboardingTour() {
         {/* Footer Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 'auto' }}>
           {/* Counter */}
-          <span style={{ fontSize: 11.5, color: '#a1a1aa', marginRight: 'auto', fontWeight: 500 }}>
+          <span style={{ fontSize: 11.5, color: 'var(--text-muted)', marginRight: 'auto', fontWeight: 500 }}>
             {step + 1} / {STEPS.length}
           </span>
 
@@ -368,15 +368,15 @@ export default function OnboardingTour() {
                 gap: 4,
                 padding: '6px 12px',
                 borderRadius: 8,
-                border: '1px solid #e4e4e7',
-                background: '#ffffff',
+                border: '1px solid var(--border-light)',
+                background: 'var(--bg-primary)',
                 fontSize: 12,
-                color: '#27272a',
+                color: 'var(--text-primary)',
                 fontWeight: 500,
                 cursor: 'pointer',
                 transition: 'background 0.15s',
               }}
-              onMouseEnter={e => { e.currentTarget.style.background = '#f4f4f5'; }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
               onMouseLeave={e => { e.currentTarget.style.background = '#ffffff'; }}
             >
               <ChevronLeft size={13} /> Orqaga
@@ -420,14 +420,14 @@ export default function OnboardingTour() {
             background: 'none',
             border: 'none',
             fontSize: 11,
-            color: '#a1a1aa',
+            color: 'var(--text-muted)',
             cursor: 'pointer',
             marginTop: 10,
             fontWeight: 500,
             textDecoration: 'none',
           }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#71717a'; e.currentTarget.style.textDecoration = 'underline'; }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#a1a1aa'; e.currentTarget.style.textDecoration = 'none'; }}
+          onMouseEnter={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.textDecoration = 'underline'; }}
+          onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; e.currentTarget.style.textDecoration = 'none'; }}
         >
           Qo'llanmani o'tkazib yuborish
         </button>

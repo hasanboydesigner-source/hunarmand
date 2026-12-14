@@ -123,7 +123,7 @@
   right: 0;
   height: 6px;
   border-radius: 3px;
-  background-color: var(--border-light, #e5e7eb);
+  background-color: var(--border-light, var(--border-light));
   z-index: 1;
 }
 .dual-slider-range {
@@ -131,7 +131,7 @@
   top: 12px;
   height: 6px;
   border-radius: 3px;
-  background-color: var(--brand-500, #d4822a);
+  background-color: var(--brand-500, var(--brand-500));
   z-index: 2;
 }
 .dual-slider-input {
@@ -153,7 +153,7 @@
   height: 18px;
   border-radius: 50%;
   background: white;
-  border: 2px solid var(--brand-500, #d4822a);
+  border: 2px solid var(--brand-500, var(--brand-500));
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
@@ -163,7 +163,7 @@
   height: 18px;
   border-radius: 50%;
   background: white;
-  border: 2px solid var(--brand-500, #d4822a);
+  border: 2px solid var(--brand-500, var(--brand-500));
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }

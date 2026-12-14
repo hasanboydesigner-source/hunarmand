@@ -1,118 +1,119 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, ShieldOff } from "lucide-react";
-import { toast } from "react-toastify";
-import "./Admin.css";
+import { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { LayoutDashboard, Package, ShoppingBag, BadgeCheck, Users, ArrowLeft, RotateCw } from 'lucide-react';
+import { useAdminData } from '../hooks/useAdminData';
+import { useAuthStore } from '../store/useStore';
+import BrandMark from '../components/BrandMark';
+import AdminOverview from '../components/admin/AdminOverview';
+import AdminProducts from '../components/admin/AdminProductsMod';
+import AdminOrders from '../components/admin/AdminOrders';
+import AdminCraftsmen from '../components/admin/AdminCraftsmen';
+import AdminUsers from '../components/admin/AdminUsersList';
+import { EmptyState } from '../components/admin/AdminUI';
+import './Admin.css';
 
-// Hook
-import { useAdminData } from "../hooks/useAdminData";
-import { useAuthStore } from "../store/useStore";
-
-// Components
-import AdminSidebar from "../components/admin/AdminSidebar";
-import AdminOverview from "../components/admin/AdminOverview";
-import AdminUsersList from "../components/admin/AdminUsersList";
-import AdminProductsMod from "../components/admin/AdminProductsMod";
-import AdminCraftsmen from "../components/admin/AdminCraftsmen";
-import AdminOrders from "../components/admin/AdminOrders";
-import AdminSettings from "../components/admin/AdminSettings";
+const SECTIONS = [
+  { id: 'overview', label: 'Umumiy holat', short: 'Umumiy', icon: LayoutDashboard },
+  { id: 'products', label: 'Moderatsiya', short: 'Moderatsiya', icon: Package },
+  { id: 'orders', label: 'Buyurtmalar', short: 'Buyurtma', icon: ShoppingBag },
+  { id: 'craftsmen', label: 'Ustalar', short: 'Ustalar', icon: BadgeCheck },
+  { id: 'users', label: 'Foydalanuvchilar', short: 'Hisoblar', icon: Users },
+];
 
 export default function AdminPage() {
-  const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthStore();
-  const [active, setActive] = useState("overview");
+  const { user } = useAuthStore();
+  const [params, setParams] = useSearchParams();
+  const active = SECTIONS.some((s) => s.id === params.get('tab')) ? params.get('tab') : 'overview';
+  const data = useAdminData();
 
-  // Toasts via react-toastify
-  const addToast = (message, type = "success") => {
-    if (type === "success") {
-      toast.success(message);
-    } else if (type === "error") {
-      toast.error(message);
-    } else {
-      toast.info(message);
-    }
+  const badges = useMemo(() => ({
+    products: data.products.filter((p) => p.status === 'pending').length,
+    orders: data.orders.filter((o) => o.status === 'pending').length,
+    craftsmen: data.users.filter((u) => u.role === 'craftsman' && !u.isVerified).length,
+  }), [data.products, data.orders, data.users]);
+
+  const go = (id) => {
+    setParams(id === 'overview' ? {} : { tab: id });
+    window.scrollTo({ top: 0 });
   };
 
-  const adminData = useAdminData(addToast);
-
-  // Guard: faqat admin roli bo'lgan foydalanuvchilar kira oladi
-  if (!isAuthenticated || user?.role !== 'admin') {
-    return (
-      <div style={{
-        minHeight: '100vh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        background: 'var(--bg-primary, #0f0f0f)', gap: '16px'
-      }}>
-        <ShieldOff size={56} color="#e74c3c" />
-        <h2 style={{ color: '#fff', fontSize: '24px', margin: 0 }}>Kirish taqiqlangan</h2>
-        <p style={{ color: '#aaa', margin: 0 }}>Bu sahifa faqat Admin uchun mo'ljallangan.</p>
-        <button
-          onClick={() => navigate('/auth/login')}
-          style={{
-            marginTop: '8px', padding: '12px 28px', borderRadius: '8px',
-            background: '#d4822a', color: '#fff', border: 'none',
-            fontSize: '15px', cursor: 'pointer', fontWeight: 600
-          }}
-        >
-          Admin sifatida kirish
-        </button>
-      </div>
-    );
-  }
+  const current = SECTIONS.find((s) => s.id === active);
 
   return (
-    <div className="admin-page">
-      <AdminSidebar active={active} setActive={setActive} />
+    <div className="adm">
+      <aside className="adm-side">
+        <Link to="/" className="adm-brand" aria-label="Saytga qaytish">
+          <BrandMark />
+          <span className="adm-brand-tag">admin</span>
+        </Link>
 
-      <main className="admin-main">
-        {active === "overview" && (
-          <AdminOverview
-            users={adminData.users}
-            products={adminData.products}
-            orders={adminData.orders}
-            craftsmen={adminData.craftsmen}
-          />
-        )}
+        <nav className="adm-nav" aria-label="Admin bo'limlari">
+          {SECTIONS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`adm-nav-item ${active === id ? 'is-on' : ''}`}
+              aria-current={active === id ? 'page' : undefined}
+              onClick={() => go(id)}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{label}</span>
+              {badges[id] > 0 && <span className="adm-nav-badge" aria-label={`${badges[id]} ta kutmoqda`}>{badges[id]}</span>}
+            </button>
+          ))}
+        </nav>
 
-        {active === "users" && (
-          <AdminUsersList
-            users={adminData.users}
-            handleToggleUserStatus={adminData.handleToggleUserStatus}
-          />
-        )}
+        <div className="adm-side-foot">
+          <div className="adm-me">
+            <span className="adm-me-avatar">{user?.name?.[0] || 'A'}</span>
+            <span className="adm-me-text">
+              <strong>{user?.name}</strong>
+              <small>{user?.email}</small>
+            </span>
+          </div>
+          <Link to="/" className="adm-back"><ArrowLeft size={15} /> Saytga qaytish</Link>
+        </div>
+      </aside>
 
-        {active === "products" && (
-          <AdminProductsMod
-            products={adminData.products}
-            handleApproveProduct={adminData.handleApproveProduct}
-            handleRejectProduct={adminData.handleRejectProduct}
-            handleDeleteProduct={adminData.handleDeleteProduct}
-          />
-        )}
+      <main className="adm-main">
+        <header className="adm-top">
+          <h1>{current.label}</h1>
+          <button type="button" className="btn btn-outline adm-reload" aria-label="Yangilash" onClick={data.reload} disabled={data.status === 'loading'}>
+            <RotateCw size={15} className={data.status === 'loading' ? 'adm-spin' : ''} /> <span className="adm-reload-text">Yangilash</span>
+          </button>
+        </header>
 
-        {active === "craftsmen" && (
-          <AdminCraftsmen
-            craftsmen={adminData.craftsmen}
-            handleVerifyCraftsman={adminData.handleVerifyCraftsman}
+        {data.status === 'error' ? (
+          <EmptyState
+            title="Ma'lumotlarni yuklab bo'lmadi"
+            text="Server bilan aloqa yo'q yoki sessiya muddati tugagan. Qayta urinib ko'ring yoki qaytadan kiring."
+            action={<button type="button" className="btn btn-primary" onClick={data.reload}>Qayta yuklash</button>}
           />
-        )}
-
-        {active === "orders" && (
-          <AdminOrders
-            orders={adminData.orders}
-            handleUpdateOrderStatus={adminData.handleUpdateOrderStatus}
-          />
-        )}
-
-        {active === "settings" && (
-          <AdminSettings
-            settings={adminData.settings}
-            handleSaveSettings={adminData.handleSaveSettings}
-          />
+        ) : data.status === 'loading' && data.users.length === 0 ? (
+          <div className="adm-loading" role="status">Yuklanmoqda…</div>
+        ) : (
+          <>
+            {active === 'overview' && <AdminOverview data={data} badges={badges} go={go} />}
+            {active === 'products' && <AdminProducts data={data} />}
+            {active === 'orders' && <AdminOrders data={data} />}
+            {active === 'craftsmen' && <AdminCraftsmen data={data} />}
+            {active === 'users' && <AdminUsers data={data} />}
+          </>
         )}
       </main>
 
-      {/* Toasts rendered globally via ToastContainer */}
+      {/* Mobile: sections become a bottom tab bar */}
+      <nav className="adm-tabbar" aria-label="Admin bo'limlari">
+        {SECTIONS.map(({ id, label, short, icon: Icon }) => (
+          <button key={id} type="button" aria-label={label} className={`adm-tab ${active === id ? 'is-on' : ''}`} onClick={() => go(id)}>
+            <span className="adm-tab-icon">
+              <Icon size={20} strokeWidth={1.8} />
+              {badges[id] > 0 && <span className="adm-tab-dot">{badges[id]}</span>}
+            </span>
+            <span className="adm-tab-label" aria-hidden="true">{short}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

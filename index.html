@@ -1,26 +1,37 @@
 <!doctype html>
-<html lang="en">
+<html lang="uz">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>E-Hunarmand — o'zbek ustalarining qo'l ishlari</title>
+    <meta name="description" content="Rishton kulolchiligi, Buxoro zardo'zligi, Marg'ilon atlasi va boshqa milliy hunarmandchilik buyumlarini to'g'ridan-to'g'ri ustalardan xarid qiling." />
+    <meta name="theme-color" content="#1f4fa3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c1430" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="E-Hunarmand — o'zbek ustalarining qo'l ishlari" />
+    <meta property="og:description" content="Milliy hunarmandchilik buyumlarini to'g'ridan-to'g'ri ustalardan xarid qiling." />
+    <meta property="og:image" content="/handcraft.png" />
     <link rel="icon" type="image/png" href="/logo-square.png" />
     <link rel="apple-touch-icon" href="/logo-square.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#c97a22" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hunarmand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" />
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem('hunarmand-theme') || 'null');
+        if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <noscript>E-Hunarmand ishlashi uchun brauzeringizda JavaScript yoqilgan bo'lishi kerak.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').then(registration => {
-            console.log('SW registered: ', registration);
-          }).catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
-          });
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
         });
       }
     </script>

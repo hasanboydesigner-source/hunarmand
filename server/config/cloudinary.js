@@ -19,6 +19,13 @@ const storage = new CloudinaryStorage({
   },
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (/^image\/(jpe?g|png|webp)$/.test(file.mimetype)) cb(null, true);
+    else cb(Object.assign(new Error('Faqat JPG, PNG yoki WEBP rasm yuklang'), { status: 400 }));
+  },
+});
 
 export { cloudinary, upload };

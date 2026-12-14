@@ -4,6 +4,9 @@ import './index.css'
 import './i18n'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { installHttpAuth } from './lib/http.js'
+
+installHttpAuth()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

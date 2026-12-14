@@ -3,14 +3,14 @@ import axios from 'axios';
 import { MessageSquare, X, Send, Bot, User, Gift, Sparkles, Gem, Truck } from 'lucide-react';
 import { API_URL } from '../data/constants';
 import { useLocation, Link } from 'react-router-dom';
-import { useAuthStore, useUIStore } from '../store/useStore';
+import { useAuthStore } from '../store/useStore';
 import { useTranslation } from 'react-i18next';
 
 const QUICK_REPLIES_DATA = [
   {
     icon: Gift,
-    iconColor: '#c97a22',
-    iconBg: '#fff7ed',
+    iconColor: 'var(--brand-500)',
+    iconBg: 'var(--brand-50)',
     text: {
       uz: "Sovg'a qidiryapman",
       ru: "Ищу подарок",
@@ -73,9 +73,9 @@ const parseMarkdown = (text, onLinkClick) => {
     const imgMatch = part.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (imgMatch) {
       return (
-        <div key={i} style={{ marginTop: 8, marginBottom: 8, borderRadius: 8, overflow: 'hidden', border: '1px solid #eee', background: '#fff' }}>
+        <div key={i} style={{ marginTop: 8, marginBottom: 8, borderRadius: 8, overflow: 'hidden', border: '1px solid #eee', background: 'var(--bg-primary)' }}>
           <img src={imgMatch[2]} alt={imgMatch[1]} style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover', maxHeight: 160 }} />
-          {imgMatch[1] && <div style={{ padding: '4px 8px', fontSize: 11, color: '#666', borderTop: '1px solid #eee', background: '#fafafa', textAlign: 'center', fontWeight: 500 }}>{imgMatch[1]}</div>}
+          {imgMatch[1] && <div style={{ padding: '4px 8px', fontSize: 11, color: '#666', borderTop: '1px solid #eee', background: 'var(--bg-secondary)', textAlign: 'center', fontWeight: 500 }}>{imgMatch[1]}</div>}
         </div>
       );
     }
@@ -87,7 +87,7 @@ const parseMarkdown = (text, onLinkClick) => {
         <Link
           key={i}
           to={linkMatch[2]}
-          style={{ color: '#c97a22', textDecoration: 'underline', fontWeight: 600 }}
+          style={{ color: 'var(--brand-500)', textDecoration: 'underline', fontWeight: 600 }}
           onClick={() => onLinkClick && onLinkClick()}
         >
           {linkMatch[1]}
@@ -113,7 +113,6 @@ const parseMarkdown = (text, onLinkClick) => {
 
 export default function Chatbot() {
   const { user } = useAuthStore();
-  const productsLoaded = useUIStore((s) => s.productsLoaded);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -137,29 +136,7 @@ export default function Chatbot() {
     }
   }, [messages.length, user, currentLang]);
 
-  // Auto-open logic: wait for products to load first, then open after 3 seconds (only if tour is completed)
-  useEffect(() => {
-    const isTourDone = localStorage.getItem('tour-v2-done') === 'true';
-    if (!isTourDone) return;
-
-    if (sessionStorage.getItem('chatbot_auto_opened')) return;
-
-    if (productsLoaded) {
-      const timer = setTimeout(() => {
-        setIsOpen(true);
-        sessionStorage.setItem('chatbot_auto_opened', 'true');
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-
-    const fallbackTimer = setTimeout(() => {
-      if (!sessionStorage.getItem('chatbot_auto_opened')) {
-        setIsOpen(true);
-        sessionStorage.setItem('chatbot_auto_opened', 'true');
-      }
-    }, 8000);
-    return () => clearTimeout(fallbackTimer);
-  }, [productsLoaded]);
+  // The assistant opens only when the shopper asks for it; no auto-popups over content.
 
   // Special greeting when a user logs in (only if tour is completed)
   useEffect(() => {
@@ -171,7 +148,6 @@ export default function Chatbot() {
       const userName = user.name ? user.name.split(' ')[0] : '';
       const personalizedGreeting = (USER_GREETINGS[currentLang] || USER_GREETINGS.uz)(userName);
       setMessages([{ role: 'ai', text: personalizedGreeting }]);
-      setTimeout(() => { setIsOpen(true); }, 1000);
     }
   }, [user, hasGreetedUser, currentLang]);
 
@@ -215,7 +191,7 @@ export default function Chatbot() {
         language: currentLang
       });
       setMessages(prev => [...prev, { role: 'ai', text: response.data.text }]);
-    } catch (error) {
+    } catch {
       const errorMsg = currentLang === 'ru' ? "Извините, произошла ошибка. Пожалуйста, попробуйте позже." : 
                        currentLang === 'en' ? "Sorry, an error occurred. Please try again later." :
                        "Uzur, xatolik yuz berdi. Iltimos keyinroq urinib ko'ring.";
@@ -225,7 +201,8 @@ export default function Chatbot() {
     }
   };
 
-  const hasBottomNav = !!user;
+  // The mobile bottom bar is always present outside the dashboards; lift the launcher above it.
+  const hasBottomNav = true;
 
   return (
     <>
@@ -238,12 +215,12 @@ export default function Chatbot() {
           width: 50px;
           height: 50px;
           border-radius: 50%;
-          background: #c97a22;
+          background: var(--brand-500);
           color: #fff;
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 14px rgba(201, 122, 34, 0.22);
+          box-shadow: var(--shadow-brand);
           border: none;
           cursor: pointer;
           z-index: 600;
@@ -251,13 +228,9 @@ export default function Chatbot() {
         }
         .cb-btn:hover {
           transform: scale(1.04);
-          background: #b45309;
-          box-shadow: 0 6px 18px rgba(201, 122, 34, 0.32);
+          background: var(--brand-700);
+          box-shadow: var(--shadow-brand);
         }
-        .cb-btn.has-nav {
-          bottom: 80px;
-        }
-
         /* ── Chatbot Window — Desktop ── */
         .cb-window {
           position: fixed;
@@ -266,28 +239,23 @@ export default function Chatbot() {
           width: 330px;
           height: 490px;
           max-height: calc(100vh - 88px - 80px);
-          background: #fff;
+          background: var(--bg-primary);
           border-radius: 14px;
           box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
           display: flex;
           flex-direction: column;
           z-index: 600;
           overflow: hidden;
-          border: 1px solid #e4e4e7;
+          border: 1px solid var(--border-light);
           animation: cbSlideUp 0.25s cubic-bezier(.4,0,.2,1);
         }
-        .cb-window.has-nav {
-          bottom: 100px;
-          max-height: calc(100vh - 100px - 80px);
-        }
-
         @keyframes cbSlideUp {
           from { opacity: 0; transform: translateY(10px) scale(0.98); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         /* ── Mobile ── */
-        @media (max-width: 540px) {
+        @media (max-width: 768px) {
           .cb-btn {
             bottom: 20px;
             right: 16px;
@@ -295,7 +263,7 @@ export default function Chatbot() {
             height: 48px;
           }
           .cb-btn.has-nav {
-            bottom: 80px;
+            bottom: calc(74px + env(safe-area-inset-bottom));
           }
           .cb-window {
             right: 12px;
@@ -307,7 +275,7 @@ export default function Chatbot() {
             max-height: calc(100vh - 16px - 80px);
           }
           .cb-window.has-nav {
-            bottom: 80px;
+            bottom: calc(74px + env(safe-area-inset-bottom));
             height: 460px;
             max-height: calc(100dvh - 80px - 80px);
             max-height: calc(100vh - 80px - 80px);
@@ -317,13 +285,13 @@ export default function Chatbot() {
         /* Scrollbars */
         .cb-messages::-webkit-scrollbar { width: 4px; }
         .cb-messages::-webkit-scrollbar-track { background: transparent; }
-        .cb-messages::-webkit-scrollbar-thumb { background: #e4e4e7; border-radius: 4px; }
+        .cb-messages::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
 
         .cb-quick::-webkit-scrollbar { display: none; }
         
         .cb-input:focus {
-          border-color: #c97a22 !important;
-          background-color: #fff !important;
+          border-color: var(--brand-500) !important;
+          background-color: var(--bg-primary) !important;
           outline: none;
         }
       `}</style>
@@ -347,9 +315,9 @@ export default function Chatbot() {
           {/* Header */}
           <div style={{
             padding: '14px 16px',
-            background: '#ffffff',
-            borderBottom: '1px solid #f4f4f5',
-            color: '#18181b',
+            background: 'var(--bg-primary)',
+            borderBottom: '1px solid var(--bg-tertiary)',
+            color: 'var(--text-primary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -357,20 +325,20 @@ export default function Chatbot() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
-                background: '#fff7ed',
+                background: 'var(--brand-50)',
                 padding: '6px',
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#c97a22',
-                border: '1px solid #ffedd5',
+                color: 'var(--brand-500)',
+                border: '1px solid var(--brand-100)',
               }}>
                 <Bot size={18} />
               </div>
               <div>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: '#18181b', lineHeight: 1.25 }}>E-Hunarmand AI</div>
-                <div style={{ fontSize: '11px', color: '#71717a', marginTop: '1.5px' }}>Savdo yordamchisi</div>
+                <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.25 }}>E-Hunarmand AI</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '1.5px' }}>Savdo yordamchisi</div>
               </div>
             </div>
             <button
@@ -378,7 +346,7 @@ export default function Chatbot() {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#a1a1aa',
+                color: 'var(--text-muted)',
                 cursor: 'pointer',
                 borderRadius: '6px',
                 width: '28px',
@@ -389,12 +357,12 @@ export default function Chatbot() {
                 transition: 'background 0.15s, color 0.15s',
               }}
               onMouseEnter={e => {
-                e.currentTarget.style.background = '#f4f4f5';
-                e.currentTarget.style.color = '#71717a';
+                e.currentTarget.style.background = 'var(--bg-tertiary)';
+                e.currentTarget.style.color = 'var(--text-muted)';
               }}
               onMouseLeave={e => {
                 e.currentTarget.style.background = 'transparent';
-                e.currentTarget.style.color = '#a1a1aa';
+                e.currentTarget.style.color = 'var(--text-muted)';
               }}
             >
               <X size={16} />
@@ -409,7 +377,7 @@ export default function Chatbot() {
             display: 'flex',
             flexDirection: 'column',
             gap: '12px',
-            background: '#fafafa',
+            background: 'var(--bg-secondary)',
           }}>
             {messages.map((msg, idx) => (
               <div key={idx} style={{
@@ -426,13 +394,13 @@ export default function Chatbot() {
                   height: '24px',
                   borderRadius: '50%',
                   flexShrink: 0,
-                  background: msg.role === 'user' ? '#f4f4f5' : '#fff7ed',
-                  color: msg.role === 'user' ? '#71717a' : '#c97a22',
+                  background: msg.role === 'user' ? 'var(--bg-tertiary)' : 'var(--brand-50)',
+                  color: msg.role === 'user' ? 'var(--text-muted)' : 'var(--brand-500)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
-                  border: msg.role === 'user' ? '1px solid #e4e4e7' : '1px solid #ffedd5',
+                  border: msg.role === 'user' ? '1px solid var(--border-light)' : '1px solid var(--brand-100)',
                 }}>
                   {msg.role === 'user' ? <User size={12}/> : <Bot size={12}/>}
                 </div>
@@ -442,13 +410,13 @@ export default function Chatbot() {
                   borderRadius: '12px',
                   borderTopLeftRadius: msg.role === 'ai' ? '2px' : '12px',
                   borderTopRightRadius: msg.role === 'user' ? '2px' : '12px',
-                  background: msg.role === 'user' ? '#c97a22' : '#ffffff',
-                  color: msg.role === 'user' ? '#ffffff' : '#27272a',
+                  background: msg.role === 'user' ? 'var(--brand-500)' : '#ffffff',
+                  color: msg.role === 'user' ? '#ffffff' : 'var(--text-primary)',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                   fontSize: '13px',
                   lineHeight: '1.5',
                   wordBreak: 'break-word',
-                  border: msg.role === 'user' ? 'none' : '1px solid #e4e4e7',
+                  border: msg.role === 'user' ? 'none' : '1px solid var(--border-light)',
                 }}>
                   {msg.role === 'user' ? msg.text : parseMarkdown(msg.text, () => setIsOpen(false))}
                 </div>
@@ -460,22 +428,22 @@ export default function Chatbot() {
               <div style={{ alignSelf: 'flex-start', display: 'flex', gap: '6px', alignItems: 'flex-end' }}>
                 <div style={{
                   width: '24px', height: '24px', borderRadius: '50%',
-                  background: '#fff7ed', color: '#c97a22',
+                  background: 'var(--brand-50)', color: 'var(--brand-500)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  border: '1px solid #ffedd5',
+                  border: '1px solid var(--brand-100)',
                 }}>
                   <Bot size={12}/>
                 </div>
                 <div style={{
                   padding: '10px 14px', borderRadius: '12px', borderTopLeftRadius: '2px',
-                  background: '#fff', border: '1px solid #e4e4e7',
+                  background: 'var(--bg-primary)', border: '1px solid var(--border-light)',
                   display: 'flex', gap: 4, alignItems: 'center',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                 }}>
                   {[0, 1, 2].map(i => (
                     <span key={i} style={{
                       width: '6px', height: '6px', borderRadius: '50%',
-                      background: '#c97a22', opacity: 0.7,
+                      background: 'var(--brand-500)', opacity: 0.7,
                       animation: `dotBounce 1.2s ease-in-out ${i * 0.2}s infinite`,
                       display: 'inline-block',
                     }} />
@@ -496,12 +464,12 @@ export default function Chatbot() {
           {messages.length === 1 && !isLoading && (
             <div className="cb-quick" style={{
               padding: '8px 12px',
-              background: '#fff',
+              background: 'var(--bg-primary)',
               display: 'flex',
               gap: '8px',
               overflowX: 'auto',
               whiteSpace: 'nowrap',
-              borderTop: '1px solid #f4f4f5',
+              borderTop: '1px solid var(--bg-tertiary)',
               scrollbarWidth: 'none',
             }}>
               {QUICK_REPLIES_DATA.map((reply, i) => {
@@ -514,9 +482,9 @@ export default function Chatbot() {
                     style={{
                       padding: '6px 12px',
                       borderRadius: '16px',
-                      border: '1px solid #e4e4e7',
-                      background: '#ffffff',
-                      color: '#27272a',
+                      border: '1px solid var(--border-light)',
+                      background: 'var(--bg-primary)',
+                      color: 'var(--text-primary)',
                       fontSize: '12px',
                       fontWeight: 500,
                       cursor: 'pointer',
@@ -528,14 +496,14 @@ export default function Chatbot() {
                       transition: 'all 0.15s',
                     }}
                     onMouseOver={e => {
-                      e.currentTarget.style.background = '#f4f4f5';
-                      e.currentTarget.style.color = '#18181b';
-                      e.currentTarget.style.borderColor = '#d4d4d8';
+                      e.currentTarget.style.background = 'var(--bg-tertiary)';
+                      e.currentTarget.style.color = 'var(--text-primary)';
+                      e.currentTarget.style.borderColor = 'var(--border-light)';
                     }}
                     onMouseOut={e => {
                       e.currentTarget.style.background = '#ffffff';
-                      e.currentTarget.style.color = '#27272a';
-                      e.currentTarget.style.borderColor = '#e4e4e7';
+                      e.currentTarget.style.color = 'var(--text-primary)';
+                      e.currentTarget.style.borderColor = 'var(--border-light)';
                     }}
                   >
                     <span style={{
@@ -560,8 +528,8 @@ export default function Chatbot() {
           {/* Input Area */}
           <form onSubmit={handleSend} style={{
             padding: '10px 12px',
-            background: '#fff',
-            borderTop: '1px solid #f4f4f5',
+            background: 'var(--bg-primary)',
+            borderTop: '1px solid var(--bg-tertiary)',
             display: 'flex',
             gap: '8px',
             alignItems: 'center',
@@ -577,9 +545,9 @@ export default function Chatbot() {
                 flex: 1,
                 padding: '9px 14px',
                 borderRadius: '20px',
-                border: '1px solid #e4e4e7',
+                border: '1px solid var(--border-light)',
                 fontSize: '13px',
-                background: '#f4f4f5',
+                background: 'var(--bg-tertiary)',
                 transition: 'border 0.2s, background-color 0.2s',
               }}
               disabled={isLoading}
@@ -593,9 +561,9 @@ export default function Chatbot() {
                 borderRadius: '50%',
                 flexShrink: 0,
                 background: input.trim() && !isLoading
-                  ? '#c97a22'
-                  : '#f4f4f5',
-                color: input.trim() && !isLoading ? '#fff' : '#a1a1aa',
+                  ? 'var(--brand-500)'
+                  : 'var(--bg-tertiary)',
+                color: input.trim() && !isLoading ? '#fff' : 'var(--text-muted)',
                 border: 'none',
                 cursor: input.trim() && !isLoading ? 'pointer' : 'default',
                 display: 'flex',

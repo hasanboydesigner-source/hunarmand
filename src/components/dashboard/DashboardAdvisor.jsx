@@ -24,7 +24,7 @@ const LOADING_STEPS = [
 
 const StatCard = ({ icon: Icon, label, value, color, bg }) => (
   <div style={{
-    background: bg || '#fafafa',
+    background: bg || 'var(--bg-secondary)',
     border: `1px solid ${color}22`,
     borderRadius: 14,
     padding: '16px 18px',
@@ -105,7 +105,7 @@ export default function DashboardAdvisor({ user }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             border: '1px solid #f8d49a',
           }}>
-            <Bot size={22} color="#c97a22" />
+            <Bot size={22} color="var(--brand-500)" />
           </div>
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: '#111', margin: 0, letterSpacing: '-0.3px' }}>
@@ -121,7 +121,7 @@ export default function DashboardAdvisor({ user }) {
       {/* Period selector */}
       <div style={{
         display: 'flex', gap: 10, marginBottom: 20,
-        background: '#f5f5f5', padding: '6px', borderRadius: 14,
+        background: 'var(--bg-tertiary)', padding: '6px', borderRadius: 14,
         width: 'fit-content',
       }}>
         {PERIODS.map(p => {
@@ -136,7 +136,7 @@ export default function DashboardAdvisor({ user }) {
                 padding: '8px 16px', borderRadius: 10, fontSize: 13, fontWeight: 600,
                 border: 'none', cursor: 'pointer', transition: 'all 0.2s ease',
                 background: isActive ? '#fff' : 'transparent',
-                color: isActive ? '#c97a22' : '#888',
+                color: isActive ? 'var(--brand-500)' : '#888',
                 boxShadow: isActive ? '0 2px 8px rgba(0,0,0,0.08)' : 'none',
               }}
             >
@@ -166,7 +166,7 @@ export default function DashboardAdvisor({ user }) {
             margin: '0 auto 20px',
             boxShadow: '0 8px 24px rgba(201,122,34,0.15)',
           }}>
-            <Sparkles size={36} color="#c97a22" />
+            <Sparkles size={36} color="var(--brand-500)" />
           </div>
 
           <h3 style={{ fontSize: 22, fontWeight: 800, color: '#111', marginBottom: 10 }}>
@@ -187,10 +187,10 @@ export default function DashboardAdvisor({ user }) {
             ].map(({ icon: Icon, text }) => (
               <div key={text} style={{
                 display: 'flex', alignItems: 'center', gap: 6,
-                background: '#fff', border: '1px solid #e5e5e5', borderRadius: 20,
+                background: 'var(--bg-primary)', border: '1px solid var(--border-light)', borderRadius: 20,
                 padding: '6px 14px', fontSize: 13, color: '#555', fontWeight: 500,
               }}>
-                <Icon size={14} color="#c97a22" /> {text}
+                <Icon size={14} color="var(--brand-500)" /> {text}
               </div>
             ))}
           </div>
@@ -198,7 +198,7 @@ export default function DashboardAdvisor({ user }) {
           <button
             onClick={() => fetchAdvice()}
             style={{
-              background: 'linear-gradient(135deg, #c97a22, #e8962a)',
+              background: 'linear-gradient(135deg, var(--brand-500), var(--brand-500))',
               color: '#fff', border: 'none', borderRadius: 14,
               padding: '13px 32px', fontSize: 15, fontWeight: 700,
               cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8,
@@ -218,8 +218,8 @@ export default function DashboardAdvisor({ user }) {
       {/* Loading state */}
       {isLoading && (
         <div style={{
-          background: '#fff',
-          border: '1px solid #f0f0f0',
+          background: 'var(--bg-primary)',
+          border: '1px solid var(--bg-tertiary)',
           borderRadius: 20,
           padding: '48px 32px',
           textAlign: 'center',
@@ -229,8 +229,8 @@ export default function DashboardAdvisor({ user }) {
           {/* Spinner */}
           <div style={{ position: 'relative', width: 80, height: 80, margin: '0 auto 24px' }}>
             <svg width="80" height="80" style={{ animation: 'advisorSpin 1.2s linear infinite', position: 'absolute', top: 0, left: 0 }}>
-              <circle cx="40" cy="40" r="34" fill="none" stroke="#f0f0f0" strokeWidth="5" />
-              <circle cx="40" cy="40" r="34" fill="none" stroke="#c97a22" strokeWidth="5"
+              <circle cx="40" cy="40" r="34" fill="none" stroke="var(--bg-tertiary)" strokeWidth="5" />
+              <circle cx="40" cy="40" r="34" fill="none" stroke="var(--brand-500)" strokeWidth="5"
                 strokeDasharray="60 155" strokeLinecap="round" />
             </svg>
             <div style={{
@@ -238,7 +238,7 @@ export default function DashboardAdvisor({ user }) {
               transform: 'translate(-50%, -50%)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <Sparkles size={28} color="#c97a22" />
+              <Sparkles size={28} color="var(--brand-500)" />
             </div>
           </div>
 
@@ -251,7 +251,7 @@ export default function DashboardAdvisor({ user }) {
             AI Tahlil Qilmoqda...
           </h3>
           <p style={{
-            fontSize: 13, color: '#c97a22', fontWeight: 600,
+            fontSize: 13, color: 'var(--brand-500)', fontWeight: 600,
             animation: 'advisorFade 1.8s ease infinite',
             minHeight: 20,
           }}>
@@ -260,10 +260,10 @@ export default function DashboardAdvisor({ user }) {
 
           {/* Progress bar */}
           <div style={{ marginTop: 20, width: '100%', maxWidth: 300, margin: '20px auto 0' }}>
-            <div style={{ background: '#f5f5f5', borderRadius: 99, height: 6, overflow: 'hidden' }}>
+            <div style={{ background: 'var(--bg-tertiary)', borderRadius: 99, height: 6, overflow: 'hidden' }}>
               <div style={{
                 height: '100%', borderRadius: 99,
-                background: 'linear-gradient(90deg, #c97a22, #e8962a)',
+                background: 'linear-gradient(90deg, var(--brand-500), var(--brand-500))',
                 animation: 'progressAnim 3s ease-in-out infinite',
               }} />
             </div>
@@ -298,7 +298,7 @@ export default function DashboardAdvisor({ user }) {
           {/* KPI Stats */}
           {stats && (
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
-              <StatCard icon={ShoppingBag} label="Buyurtmalar" value={stats.totalOrders} color="#c97a22" />
+              <StatCard icon={ShoppingBag} label="Buyurtmalar" value={stats.totalOrders} color="var(--brand-500)" />
               <StatCard icon={DollarSign} label="Daromad" value={`${stats.totalRevenue.toLocaleString()} so'm`} color="#16a34a" />
               <StatCard icon={Eye} label="Ko'rishlar" value={stats.totalViews} color="#2563eb" />
               <StatCard icon={TrendingUp} label="Sotilgan" value={`${stats.totalSold} ta`} color="#7c3aed" />
@@ -307,9 +307,9 @@ export default function DashboardAdvisor({ user }) {
 
           {/* Advice card */}
           <div style={{
-            background: '#fff',
-            border: '1px solid #e5e5e5',
-            borderLeft: '4px solid #c97a22',
+            background: 'var(--bg-primary)',
+            border: '1px solid var(--border-light)',
+            borderLeft: '4px solid var(--brand-500)',
             borderRadius: 16,
             padding: '28px 32px',
             boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
@@ -317,7 +317,7 @@ export default function DashboardAdvisor({ user }) {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 17, fontWeight: 700, color: '#111', margin: 0 }}>
-                <Sparkles size={22} color="#c97a22" />
+                <Sparkles size={22} color="var(--brand-500)" />
                 {selectedPeriod?.label} Tahlil Natijalari
               </h3>
               <button
@@ -325,11 +325,11 @@ export default function DashboardAdvisor({ user }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,
                   padding: '7px 14px', borderRadius: 99, fontSize: 12, fontWeight: 600,
-                  background: '#f5f5f5', border: 'none', cursor: 'pointer',
+                  background: 'var(--bg-tertiary)', border: 'none', cursor: 'pointer',
                   color: '#666', transition: 'all 0.15s',
                 }}
-                onMouseOver={e => { e.currentTarget.style.background = '#e5e5e5'; }}
-                onMouseOut={e => { e.currentTarget.style.background = '#f5f5f5'; }}
+                onMouseOver={e => { e.currentTarget.style.background = 'var(--border-light)'; }}
+                onMouseOut={e => { e.currentTarget.style.background = 'var(--bg-tertiary)'; }}
               >
                 <RefreshCw size={13} /> Yangilash
               </button>
@@ -342,7 +342,7 @@ export default function DashboardAdvisor({ user }) {
           {/* Period switcher after results */}
           <div style={{
             background: '#f9f9f9',
-            border: '1px solid #f0f0f0',
+            border: '1px solid var(--bg-tertiary)',
             borderRadius: 14,
             padding: '16px 20px',
             display: 'flex',
@@ -360,11 +360,11 @@ export default function DashboardAdvisor({ user }) {
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6,
                     padding: '7px 16px', borderRadius: 99, fontSize: 13, fontWeight: 600,
-                    background: '#fff', border: '1.5px solid #e5e5e5',
+                    background: 'var(--bg-primary)', border: '1.5px solid var(--border-light)',
                     cursor: 'pointer', color: '#555', transition: 'all 0.15s',
                   }}
-                  onMouseOver={e => { e.currentTarget.style.borderColor = '#c97a22'; e.currentTarget.style.color = '#c97a22'; }}
-                  onMouseOut={e => { e.currentTarget.style.borderColor = '#e5e5e5'; e.currentTarget.style.color = '#555'; }}
+                  onMouseOver={e => { e.currentTarget.style.borderColor = 'var(--brand-500)'; e.currentTarget.style.color = 'var(--brand-500)'; }}
+                  onMouseOut={e => { e.currentTarget.style.borderColor = 'var(--border-light)'; e.currentTarget.style.color = '#555'; }}
                 >
                   <Icon size={13} /> {p.label}
                 </button>
@@ -383,8 +383,8 @@ export default function DashboardAdvisor({ user }) {
         .advisor-markdown ul, .advisor-markdown ol { padding-left: 22px; margin-bottom: 12px; }
         .advisor-markdown li { margin-bottom: 6px; }
         .advisor-markdown strong { color: #111; font-weight: 700; }
-        .advisor-markdown hr { border: none; border-top: 1px solid #f0f0f0; margin: 20px 0; }
-        .advisor-markdown code { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+        .advisor-markdown hr { border: none; border-top: 1px solid var(--bg-tertiary); margin: 20px 0; }
+        .advisor-markdown code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
       `}</style>
     </div>
   );
