@@ -442,22 +442,22 @@ export default function DashboardPage() {
                     { id: 'shipped', label: 'Yuborildi', icon: Truck },
                     { id: 'delivered', label: 'Yetkazildi', icon: Check },
                     { id: 'cancelled', label: 'Bekor qilindi', icon: XCircle },
-                    { id: 'returned', label: 'Qaytarildi', icon: RotateCcw },
                   ].map(st => {
                     const isActive = selectedOrder.status === st.id;
                     const Icon = st.icon;
                     return (
                       <button
                         key={st.id}
-                        onClick={() => {
-                          dashData.handleUpdateOrderStatus(selectedOrder._id || selectedOrder.id, st.id);
-                          setSelectedOrder({...selectedOrder, status: st.id});
+                        disabled={isActive || ['delivered', 'cancelled'].includes(selectedOrder.status)}
+                        onClick={async () => {
+                          const ok = await dashData.handleUpdateOrderStatus(selectedOrder._id || selectedOrder.id, st.id);
+                          if (ok) setSelectedOrder({ ...selectedOrder, status: st.id });
                         }}
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 6,
                           padding: '8px 16px', borderRadius: 20, fontSize: 13, fontWeight: 600,
                           border: isActive ? 'none' : '1px solid var(--border-light)',
-                          background: isActive ? 'var(--brand-500)' : '#fff',
+                          background: isActive ? 'var(--brand-500)' : 'var(--bg-primary)',
                           color: isActive ? '#fff' : '#888',
                           cursor: 'pointer', transition: 'all 0.2s ease'
                         }}

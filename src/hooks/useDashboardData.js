@@ -204,8 +204,10 @@ export function useDashboardData(user, addToast, updateUser) {
       const updated = allOrders.map(o => o._id === orderId || o.id === orderId ? { ...o, status: newStatus } : o);
       setAllOrders(updated);
       addToast(`Buyurtma holati yangilandi: ${ORDER_STATUSES[newStatus]?.label}`, 'success');
+      return true;
     } catch (err) {
-      addToast("Holatni yangilashda xatolik yuz berdi", 'error');
+      addToast(err.response?.data?.message || "Holatni yangilashda xatolik yuz berdi", 'error');
+      return false;
     }
   };
 

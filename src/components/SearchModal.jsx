@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore } from '../store/useStore';
-import { MOCK_PRODUCTS, CATEGORIES, API_URL } from '../data/constants';
+import { CATEGORIES, API_URL } from '../data/constants';
+
+// Catalogue snapshot for instant suggestions, fetched once per page load.
+let catalogue = null;
+const loadCatalogue = () => {
+  if (!catalogue) {
+    catalogue = axios.get(`${API_URL}/products`).then((r) => r.data || []).catch(() => { catalogue = null; return []; });
+  }
+  return catalogue;
+};
 import CategoryIcon from './CategoryIcon';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -41,10 +50,16 @@ export default function SearchModal() {
   useEffect(() => {
     if (!query.trim()) { setResults([]); return; }
     const q = query.toLowerCase();
-    const found = MOCK_PRODUCTS.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.craftsman?.name.toLowerCase().includes(q)
-    ).slice(0, 5);
-    setResults(found);
+    let alive = true;
+    loadCatalogue().then((list) => {
+      if (!alive) return;
+      setResults(list.filter((p) =>
+        p.title?.toLowerCase().includes(q)
+        || p.category?.toLowerCase().includes(q)
+        || p.craftsman?.name?.toLowerCase().includes(q)
+        || p.craftsman?.shopName?.toLowerCase().includes(q)).slice(0, 5));
+    });
+    return () => { alive = false; };
   }, [query]);
 
   const handleSearch = (q) => {

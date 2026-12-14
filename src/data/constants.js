@@ -23,7 +23,6 @@ export const ORDER_STATUSES = {
   shipped: { label: 'Yuborildi', color: 'info' },
   delivered: { label: 'Yetkazildi', color: 'success' },
   cancelled: { label: 'Bekor qilindi', color: 'error' },
-  returned: { label: 'Qaytarildi', color: 'error' },
 };
 
 export const SORT_OPTIONS = [

@@ -9,7 +9,6 @@ const FILTERS = [
   { key: 'shipped',    label: 'Yuborildi' },
   { key: 'delivered',  label: 'Yetkazildi' },
   { key: 'cancelled',  label: 'Bekor qilindi' },
-  { key: 'returned',   label: 'Qaytarildi' },
 ];
 
 const STATUS_META = {
