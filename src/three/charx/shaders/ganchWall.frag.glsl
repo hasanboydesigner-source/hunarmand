@@ -89,12 +89,14 @@ void main() {
 
   float grain = (hash(floor(p * 900.0)) - 0.5) * 0.03;
   vec3 base = mix(uGanchShade, uGanch, 0.45 + 0.55 * clamp(h, 0.0, 1.0)) + grain;
-  vec3 col = base * (0.34 + 1.0 * diff * pool + 0.16 * pool) * ao;
+  // Mostly ambient so the plaster stays white; the lamp only rakes the relief.
+  vec3 col = base * (0.97 + 0.18 * diff * pool) * ao;
+  col = min(col, vec3(1.0));
 
   // The vessel's shadow on the wall, cast away from the lamp
   vec2 sc = uPot.xy + (uPot.xy - uLight.xy) * 0.22;
   vec2 sd = (p - sc) / vec2(0.75, 0.55 + uPotHeight * 0.45);
-  col *= 1.0 - 0.24 * (1.0 - smoothstep(0.2, 1.0, length(sd)));
+  col *= 1.0 - 0.1 * (1.0 - smoothstep(0.2, 1.0, length(sd)));
 
   // Kiln: the room dims and the heat washes the plaster around the piece
   float glow = 1.0 - smoothstep(0.0, 3.4, length(p - uPot.xy));
@@ -102,7 +104,7 @@ void main() {
   col += uKilnColor * vec3(1.0, 0.55, 0.3) * glow * glow * uKiln * 1.1;
 
   vec2 v = vUv - 0.5;
-  col *= 1.0 - dot(v, v) * 0.8;
+  col *= 1.0 - dot(v, v) * 0.03;
 
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>

@@ -8,7 +8,7 @@
   position: relative;
   height: var(--stage-h);
   overflow: hidden;
-  background: var(--ganch);
+  background: #fff;
   isolation: isolate;
 }
 
@@ -187,7 +187,7 @@
     inset: auto 0 0 0;
     height: 58%;
     z-index: 1;
-    background: linear-gradient(to top, var(--ganch) 0%, var(--ganch) 55%, color-mix(in srgb, var(--ganch) 0%, transparent) 100%);
+    background: linear-gradient(to top, #fff 0%, #fff 55%, rgba(255, 255, 255, 0) 100%);
     pointer-events: none;
   }
   .cx-hint { bottom: 6%; }

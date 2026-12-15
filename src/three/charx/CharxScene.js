@@ -52,6 +52,8 @@ const PALETTE = {
   zar: '#b8872a',
   ganch: '#f3f4ef',
   ganchShade: '#c9c4b4',
+  wall: '#ffffff',       // the page behind the hero is white, so the plaster is too
+  wallShade: '#d8d4c8',  // carved grooves
   wood: '#4a3a30',
   kiln: '#ff5a14',
   lamp: '#fff1dc',
@@ -123,7 +125,7 @@ export class CharxScene {
     this.renderer = renderer;
 
     this.scene = new Scene();
-    this.scene.background = new Color(PALETTE.ganch);
+    this.scene.background = new Color(PALETTE.wall);
     this.camera = new PerspectiveCamera(30, 1, 0.1, 40);
     await yieldToMain();
     if (this.disposed) return;
@@ -131,8 +133,8 @@ export class CharxScene {
     // Ganch wall
     this.wallUniforms = {
       uLight: { value: new Vector3(1.5, 2.2, 1.4) },
-      uGanch: { value: new Color(PALETTE.ganch) },
-      uGanchShade: { value: new Color(PALETTE.ganchShade) },
+      uGanch: { value: new Color(PALETTE.wall) },
+      uGanchShade: { value: new Color(PALETTE.wallShade) },
       uKilnColor: { value: new Color(PALETTE.kiln) },
       uKiln: { value: 0 },
       uPot: { value: new Vector3() },
@@ -141,7 +143,8 @@ export class CharxScene {
       uPanel: { value: new Vector4(0, 1, 1.5, 0) },
     };
     const wallGeo = new PlaneGeometry(16, 10);
-    const wallMat = new ShaderMaterial({ vertexShader: wallVert, fragmentShader: wallFrag, uniforms: this.wallUniforms });
+    // Not tone mapped: ACES would pull the white plaster down to grey.
+    const wallMat = new ShaderMaterial({ vertexShader: wallVert, fragmentShader: wallFrag, uniforms: this.wallUniforms, toneMapped: false });
     const wall = new Mesh(wallGeo, wallMat);
     wall.position.set(0, 1.2, WALL_Z);
     this.scene.add(wall);
