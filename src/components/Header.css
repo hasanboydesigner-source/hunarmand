@@ -10,6 +10,14 @@
   transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
 }
 .site-header.scrolled { border-bottom-color: var(--border-light); }
+/* backdrop-filter makes the header the containing block of fixed children,
+   which would squash the mobile drawer to the header's height. */
+.site-header.menu-open {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--bg-primary);
+  border-bottom-color: var(--border-light);
+}
 
 .header-inner {
   height: 100%;

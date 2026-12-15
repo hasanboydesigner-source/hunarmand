@@ -257,3 +257,30 @@
   .cb-window { animation: none; }
   .cb-typing span { animation: none; opacity: 0.6; }
 }
+
+/* ── Phones: a compact card above the bottom bar, not a full screen ── */
+.cb-scrim { display: none; }
+@media (max-width: 768px) {
+  .cb-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 599;
+    background: color-mix(in srgb, var(--siyoh) 28%, transparent);
+    animation: cb-scrim-in 0.2s var(--ease);
+  }
+  .cb-window {
+    left: auto;
+    right: 10px;
+    width: min(380px, calc(100vw - 20px));
+    /* Grows with the conversation instead of starting at full height */
+    height: auto;
+    max-height: min(480px, calc(100dvh - 160px - env(safe-area-inset-bottom)));
+    box-shadow: 0 20px 50px -18px rgba(22, 33, 62, 0.45);
+  }
+  .cb-messages { flex: 1 1 auto; min-height: 120px; padding: 12px; }
+  .cb-head { padding: 10px 8px 10px 12px; }
+  .cb-head-text p { display: none; }
+}
+@keyframes cb-scrim-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cb-scrim { animation: none; } }

@@ -69,7 +69,7 @@ export default function Header() {
   ];
 
   return (
-    <header className={`site-header ${scrolled ? 'scrolled' : ''}`}>
+    <header className={`site-header ${scrolled ? 'scrolled' : ''} ${menuOpen ? 'menu-open' : ''}`}>
       <div className="header-inner container">
         <Link to="/" className="header-logo" aria-label="E-Hunarmand bosh sahifa">
           <BrandMark />

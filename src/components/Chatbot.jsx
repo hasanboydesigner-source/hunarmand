@@ -5,6 +5,7 @@ import { useLocation, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../data/constants';
 import { useAuthStore } from '../store/useStore';
+import { gsap, prefersReducedMotion } from '../motion/gsap';
 import './Chatbot.css';
 
 const QUICK_REPLIES = [
@@ -116,10 +117,21 @@ export default function Chatbot() {
 
   useEffect(() => { sessionStorage.setItem(STORE_KEY, JSON.stringify(history.slice(-30))); }, [history]);
 
-  // Opened once after the onboarding tour ends.
+  // After the onboarding tour: on wide screens the assistant opens once; on phones it
+  // would cover the page, so only the launcher nods to show where help is.
   useEffect(() => {
     let timer;
-    const onDone = () => { timer = setTimeout(() => setIsOpen(true), 800); };
+    const onDone = () => {
+      timer = setTimeout(() => {
+        if (window.matchMedia('(min-width: 769px)').matches) { setIsOpen(true); return; }
+        const btn = launcherRef.current;
+        if (!btn || prefersReducedMotion()) return;
+        gsap.timeline()
+          .fromTo(btn, { scale: 1 }, { scale: 1.18, duration: 0.18, ease: 'power2.out' })
+          .to(btn, { rotate: -12, duration: 0.08, yoyo: true, repeat: 3, ease: 'sine.inOut' })
+          .to(btn, { scale: 1, rotate: 0, duration: 0.45, ease: 'elastic.out(1.1, 0.45)', clearProps: 'transform' });
+      }, 800);
+    };
     window.addEventListener('onboarding-tour-finished', onDone);
     return () => { window.removeEventListener('onboarding-tour-finished', onDone); clearTimeout(timer); };
   }, []);
@@ -180,6 +192,7 @@ export default function Chatbot() {
         </button>
       )}
 
+      {isOpen && <div className="cb-scrim" onClick={close} aria-hidden="true" />}
       {isOpen && (
         <section className="cb-window" role="dialog" aria-label={copy.title}>
           <header className="cb-head">
