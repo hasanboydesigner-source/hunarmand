@@ -46,3 +46,14 @@
   .page-head-inner { align-items: stretch; }
   .page-head-aside { flex-basis: 100%; }
 }
+
+/* Legal pages (privacy, terms): a single reading column under the PageHead */
+.legal-page .legal-container {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: clamp(32px, 4vw, 56px) clamp(16px, 4vw, 40px) clamp(64px, 8vw, 104px);
+}
+.legal-page .legal-body { display: flex; flex-direction: column; gap: 32px; max-width: 68ch; }
+.legal-page .legal-section h2 { font-size: clamp(19px, 1.8vw, 22px); letter-spacing: -0.02em; margin-bottom: 10px; color: var(--siyoh); }
+.legal-page .legal-container p { font-size: 16.5px; line-height: 1.75; color: var(--text-secondary); }

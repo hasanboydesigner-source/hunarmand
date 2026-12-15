@@ -20,7 +20,7 @@ export default function CertificateVerify() {
         setCert(response.data);
         setError(null);
       } catch (err) {
-        setError('Sertifikat topilmadi yoku tizimda xatolik yuz berdi.');
+        setError("Bu raqamli sertifikat bazada yo'q. Raqamni sertifikatdagi QR kod yoki havoladan qayta oching; xato bo'lsa, buyumni sotgan ustaga yozing.");
       } finally {
         setLoading(false);
       }
@@ -40,10 +40,13 @@ export default function CertificateVerify() {
     return (
       <div className="cert-verify-page error">
         <div className="cert-error-box">
-          <Info size={48} color="#ef4444" />
-          <h2>Xatolik</h2>
-          <p>{error}</p>
-          <Link to="/" className="btn btn-primary mt-4">Bosh sahifaga qaytish</Link>
+          <Info size={36} className="cert-error-icon" aria-hidden="true" />
+          <h1>Sertifikat topilmadi</h1>
+          <p>{error || "Sertifikatni yuklab bo'lmadi. Internet aloqasini tekshirib, sahifani qayta oching."}</p>
+          <div className="cert-error-actions">
+            <Link to="/products" className="btn btn-primary btn-lg">Katalogga o'tish</Link>
+            <Link to="/" className="btn btn-outline btn-lg">Bosh sahifa</Link>
+          </div>
         </div>
       </div>
     );

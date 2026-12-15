@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/useStore';
 import { useNavigate, useLocation } from 'react-router-dom';
+import PageHead from '../components/PageHead';
 import axios from 'axios';
 import { API_URL } from '../data/constants';
 import { toast } from '../motion/toast';
@@ -147,12 +148,9 @@ export default function CustomerProfilePage() {
   }
 
   return (
-    <div className="cp-page page-with-header">
+    <div className="cp-page cust-page page-with-header">
+      <PageHead title="Shaxsiy kabinet" lead={user?.name ? `Xush kelibsiz, ${user.name}` : null} />
       <div className="container">
-        <div className="cp-header">
-          <h1>Shaxsiy Kabinet</h1>
-          <p>Xush kelibsiz, {user?.name}!</p>
-        </div>
 
         <div className="cp-layout">
           {/* Sidebar */}
@@ -161,13 +159,13 @@ export default function CustomerProfilePage() {
               className={`cp-nav-btn ${activeTab === 'profile' ? 'active' : ''}`}
               onClick={() => { setActiveTab('profile'); navigate('/profile'); }}
             >
-              <User size={18} /> Profil Sozlamalari
+              <User size={18} /> Profil sozlamalari
             </button>
             <button 
               className={`cp-nav-btn ${activeTab === 'orders' ? 'active' : ''}`}
               onClick={() => { setActiveTab('orders'); navigate('/profile/orders'); }}
             >
-              <Package size={18} /> Mening Buyurtmalarim
+              <Package size={18} /> Mening buyurtmalarim
             </button>
             <button 
               className={`cp-nav-btn ${activeTab === 'messages' ? 'active' : ''}`}
@@ -184,7 +182,7 @@ export default function CustomerProfilePage() {
           {/* Content */}
           <main className="cp-content">
             <div className={`cp-tab-pane ${activeTab === 'profile' ? 'active' : ''}`}>
-                <h2>Profil Sozlamalari</h2>
+                <h2>Profil sozlamalari</h2>
                 <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '500px' }}>
                   <div className="form-group">
                     <label className="form-label">To'liq ismingiz</label>
@@ -230,7 +228,7 @@ export default function CustomerProfilePage() {
             </div>
 
             <div className={`cp-tab-pane ${activeTab === 'orders' ? 'active' : ''}`}>
-              <h2>Mening Buyurtmalarim</h2>
+              <h2>Mening buyurtmalarim</h2>
                 {orders.length === 0 ? (
                   <div className="cp-empty">
                     <Package size={48} style={{ opacity: 0.3, marginBottom: 16 }} />

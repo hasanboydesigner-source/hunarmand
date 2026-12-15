@@ -1,8 +1,6 @@
-.cp-page {
-  padding: 120px 0 80px;
-  background-color: var(--bg-body);
-  min-height: calc(100vh - 140px);
-}
+/* Scoped to the customer's cabinet: the maker profile shares the cp- prefix */
+.cust-page { padding-bottom: 80px; }
+.cust-page .cp-layout { margin-top: clamp(28px, 3.5vw, 48px); }
 
 .cp-header {
   margin-bottom: 30px;

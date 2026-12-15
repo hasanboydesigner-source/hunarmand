@@ -440,7 +440,7 @@ export default function ProductDetailPage() {
           <ul className="pd-assure">
             <li><ShieldCheck size={17} aria-hidden="true" /> Haqiqiylik sertifikati bilan</li>
             <li><Truck size={17} aria-hidden="true" /> O'zbekiston bo'ylab yetkazib berish</li>
-            <li><RotateCcw size={17} aria-hidden="true" /> 14 kun ichida qaytarish</li>
+            <li><RotateCcw size={17} aria-hidden="true" /> Sifatsiz bo'lsa, 3 kun ichida qaytarish</li>
           </ul>
         </aside>
       </div>

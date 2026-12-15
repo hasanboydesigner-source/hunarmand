@@ -4,7 +4,8 @@ import axios from 'axios';
 import { MOCK_CRAFTSMEN, MOCK_PRODUCTS, CATEGORIES, API_URL } from '../data/constants';
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
-import { Star, MapPin, CheckCircle2, Send, Package, ShoppingBag, Clock, Award, MessageCircle } from 'lucide-react';
+import { Star, MapPin, BadgeCheck, Send, Clock, MessageCircle } from 'lucide-react';
+import { craftGlaze } from '../data/craft';
 import { toast } from '../motion/toast';
 import { useAuthStore } from '../store/useStore';
 import Modal from '../components/Modal';
@@ -136,92 +137,64 @@ export default function CraftsmanProfilePage() {
     }
   };
 
+  const makerName = craftsman.shopName || craftsman.name;
+  const works = products.map((p) => p.image).filter(Boolean).slice(0, 3);
+  const facts = [
+    products.length > 0 && `${products.length} ta buyum`,
+    totalSales > 0 && `${totalSales.toLocaleString('ru-RU')} ta sotilgan`,
+    yearsExp > 0 && `${yearsExp} yil tajriba`,
+  ].filter(Boolean);
+
   return (
-    <div className="cp-page page-with-header">
-      {/* Cover */}
-      <div className="cp-cover">
-        <img src={coverImage} alt={craftsman.shopName || craftsman.name} />
-        <div className="cp-cover-overlay" />
-      </div>
+    <div className="cp-page page-with-header" style={{ '--glaze': craftGlaze(craftsman.specialty || craftsman.category) }}>
+      {/* The workshop: who, what craft, where, and their own work beside it */}
+      <header className="cp-head">
+        <div className="container cp-head-inner">
+          <div className="cp-head-copy">
+            <p className="cp-craft">
+              <CategoryIcon name={cat?.icon} size={16} /> {cat?.label || craftsman.specialty || 'Hunarmand'}
+            </p>
+            <h1>
+              {makerName}
+              {craftsman.isVerified && <BadgeCheck size={28} className="cp-verified" aria-label="Tasdiqlangan usta" />}
+            </h1>
+            <p className="cp-where">
+              <span><MapPin size={15} aria-hidden="true" /> {craftsman.region || "O'zbekiston"}</span>
+              {reviewCount > 0 && <span><Star size={15} fill="currentColor" className="cp-star" aria-hidden="true" /> {Number(rating).toFixed(1)} ({reviewCount} sharh)</span>}
+              {responseTime && <span><Clock size={15} aria-hidden="true" /> Javob: {responseTime}</span>}
+            </p>
+            {bio && <p className="cp-bio">{bio}</p>}
+            {facts.length > 0 && <p className="cp-facts">{facts.map((x) => <span key={x}>{x}</span>)}</p>}
+            <div className="cp-actions">
+              <button type="button" onClick={openMessage} className="btn btn-primary btn-lg">
+                <MessageCircle size={18} aria-hidden="true" /> Ustaga yozish
+              </button>
+              {craftsman.telegram && (
+                <a href={`https://t.me/${craftsman.telegram}`} target="_blank" rel="noreferrer" className="btn btn-outline btn-lg">
+                  <Send size={17} aria-hidden="true" /> Telegram
+                </a>
+              )}
+            </div>
+          </div>
 
-      <div className="container">
-        <div className="cp-header-card">
-          <div className="cp-avatar-wrap">
-            <div className="avatar avatar-2xl cp-avatar">
-              {(craftsman.shopName || craftsman.name).split(' ').map(n=>n[0]).join('').substring(0,2)}
-            </div>
-            {craftsman.isVerified && (
-              <div className="cp-verified-badge"><CheckCircle2 size={16}/></div>
-            )}
-          </div>
-          <div className="cp-header-info">
-            <div className="cp-name-row">
-              <h1>{craftsman.shopName || craftsman.name}</h1>
-              {craftsman.isVerified && <span className="badge badge-success">Tasdiqlangan</span>}
-            </div>
-            <div className="cp-meta-row">
-              <span><MapPin size={13}/> {craftsman.region || 'O\'zbekiston'}</span>
-              <span><Star size={13} fill="var(--zar)" color="var(--zar)"/> {Number(rating || 0).toFixed(1)} ({reviewCount} sharh)</span>
-              <span><span className="cat-icon-sm"><CategoryIcon name={cat?.icon} size={13} /></span> {cat?.label || craftsman.specialty || 'Hunarmand'}</span>
-              {responseTime && <span><Clock size={13}/> Javob: {responseTime}</span>}
-            </div>
-            <div className="cp-stats">
-              <div className="cp-stat"><strong>{products.length}</strong><span>Mahsulot</span></div>
-              <div className="cp-stat"><strong>{totalSales.toLocaleString()}</strong><span>Sotuv</span></div>
-              <div className="cp-stat"><strong>{yearsExp}</strong><span>Yil tajriba</span></div>
-              <div className="cp-stat"><strong>{Number(rating || 0).toFixed(1)}</strong><span>Reyting</span></div>
-            </div>
-          </div>
-          <div className="cp-actions">
-            <button 
-              onClick={openMessage} 
-              className="btn btn-secondary btn-lg"
-              style={{ marginRight: '10px' }}
-            >
-              <MessageCircle size={17}/> Xabar yozish
-            </button>
-            <a href={`https://t.me/${craftsman.telegram || 'E_Hunarmand_bot'}`} target="_blank" rel="noreferrer" className="btn telegram-btn btn-lg">
-              <Send size={17}/> Telegram
-            </a>
+          <div className={`cp-works cp-works--${Math.max(1, works.length)}`} aria-hidden="true">
+            {works.length
+              ? works.map((src, i) => <img key={i} src={src} alt="" />)
+              : coverImage && <img src={coverImage} alt="" />}
           </div>
         </div>
+        <div className="abr-band" />
+      </header>
 
-        <div className="cp-layout">
-          {/* Sidebar */}
-          <aside className="cp-sidebar">
-            <div className="cp-about-card">
-              <h3>Hunarmand haqida</h3>
-              <p>{bio}</p>
-            </div>
-            <div className="cp-about-card">
-              <h3>Ma'lumotlar</h3>
-              <div className="cp-info-list">
-                <div className="cp-info-item"><Award size={14}/><span>Tajriba: <strong>{yearsExp} yil</strong></span></div>
-                <div className="cp-info-item"><MapPin size={14}/><span>Joylashuv: <strong>{craftsman.region || 'Noma\'lum'}</strong></span></div>
-                {responseTime && <div className="cp-info-item"><Clock size={14}/><span>Javob vaqti: <strong>{responseTime}</strong></span></div>}
-                <div className="cp-info-item"><ShoppingBag size={14}/><span>Jami sotuv: <strong>{totalSales.toLocaleString()}</strong></span></div>
-                <div className="cp-info-item"><Package size={14}/><span>Ro'yxatga olingan: <strong>{new Date(craftsman.createdAt || Date.now()).getFullYear()}</strong></span></div>
-              </div>
-            </div>
-          </aside>
-
-          {/* Products */}
-          <main className="cp-products">
-            <div className="cp-products-header">
-              <h2>Mahsulotlar ({products.length})</h2>
-            </div>
-            {products.length === 0 ? (
-              <div className="cp-no-products">
-                <Package size={48} opacity={0.2}/>
-                <p>Hozircha mahsulot qo'shilmagan</p>
-              </div>
-            ) : (
-              <div className="products-grid">
-                {products.map(p => <ProductCard key={p._id || p.id} product={p}/>)}
-              </div>
-            )}
-          </main>
-        </div>
+      <div className="container cp-products">
+        <h2>Ustaning buyumlari</h2>
+        {products.length === 0 ? (
+          <p className="cp-empty">Usta hali buyum qo'ymagan. Buyurtma bilan yozing: u siz uchun yasab berishi mumkin.</p>
+        ) : (
+          <div className="products-grid">
+            {products.map((p) => <ProductCard key={p._id || p.id} product={p} />)}
+          </div>
+        )}
       </div>
 
       {/* Message Modal */}
