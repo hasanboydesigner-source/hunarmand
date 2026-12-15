@@ -296,3 +296,122 @@
   }
 }
 
+
+/* ─── Controls shared by desktop and mobile ─────────────────── */
+.search-back-btn { display: none; }
+.search-camera-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--lojuvard-soft);
+  color: var(--lojuvard);
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+.search-camera-btn:hover { background: var(--lojuvard); color: #fff; }
+.search-modal button:focus-visible {
+  outline: 2px solid var(--lojuvard);
+  outline-offset: 2px;
+}
+.search-input::-webkit-search-cancel-button { display: none; }
+
+@media (max-width: 640px) {
+  .search-icon, .search-close { display: none; }
+}
+
+/* ─── Result list ─────────────────────────────────────────────── */
+.search-results { list-style: none; margin: 8px 0 0; padding: 0; }
+.search-result-item { width: 100%; text-align: left; }
+.search-result-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.search-result-title,
+.search-result-meta {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.search-result-price {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Photo search entry ─────────────────────────────────────── */
+.search-photo-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% - 40px);
+  margin: 16px 20px 4px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1.5px dashed var(--brand-300);
+  border-radius: var(--radius-lg);
+  background: var(--brand-50);
+  color: var(--text-secondary);
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+.search-photo-cta:hover { border-color: var(--lojuvard); background: var(--lojuvard-soft); }
+.search-photo-cta strong { display: block; color: var(--text-primary); font-size: 14px; margin-bottom: 2px; }
+.search-photo-cta span span { font-size: 12.5px; line-height: 1.45; }
+.search-photo-cta-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--lojuvard);
+  color: #fff;
+}
+
+/* ─── Drag & drop ─────────────────────────────────────────────── */
+.search-modal.is-dragging { outline: 2px dashed var(--lojuvard); outline-offset: -8px; }
+.search-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--lojuvard);
+  font-weight: 600;
+}
+
+/* ─── Photo search result ─────────────────────────────────────── */
+.visual-head { display: flex; gap: 14px; align-items: flex-start; }
+.visual-thumb {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+}
+.visual-head-text { min-width: 0; }
+.visual-title { font-weight: 700; color: var(--text-primary); margin: 2px 0 4px; }
+.visual-title--error { color: var(--error); }
+.visual-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+.visual-progress {
+  height: 3px;
+  margin-top: 16px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--lojuvard), transparent) var(--lojuvard-soft);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: visual-scan 1.2s ease-in-out infinite;
+}
+@keyframes visual-scan {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+.visual-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.visual-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-progress { animation: none; background: var(--lojuvard-soft); }
+}

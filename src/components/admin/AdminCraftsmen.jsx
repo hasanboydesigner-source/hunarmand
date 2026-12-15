@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { BadgeCheck, MapPin, Phone, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CATEGORIES } from '../../data/constants';
+import { findCategory } from '../../data/constants';
 import { fmtMoney, fmtDate } from './adminFormat';
 import { Pill, EmptyState, ConfirmDialog, SearchField, Segments } from './AdminUI';
 
@@ -45,7 +45,7 @@ export default function AdminCraftsmen({ data }) {
     })
     .sort((a, b) => b.stats.products - a.stats.products);
 
-  const craft = (id) => CATEGORIES.find((c) => c.id === id)?.label;
+  const craft = (value) => findCategory(value)?.label || value;
 
   return (
     <div className="adm-stack">

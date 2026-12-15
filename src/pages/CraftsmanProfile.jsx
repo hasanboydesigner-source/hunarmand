@@ -1,17 +1,25 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { MOCK_CRAFTSMEN, MOCK_PRODUCTS, CATEGORIES, API_URL } from '../data/constants';
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
-import { Star, MapPin, CheckCircle2, Send, Package, ShoppingBag, Clock, Award, MessageCircle, X } from 'lucide-react';
+import { Star, MapPin, CheckCircle2, Send, Package, ShoppingBag, Clock, Award, MessageCircle } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '../store/useStore';
+import Modal from '../components/Modal';
 import './CraftsmanProfile.css';
 
 export default function CraftsmanProfilePage() {
   const { slug } = useParams(); // slug is actually ID now
   const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Messages need an account; send guests to sign in and bring them back here.
+  const openMessage = () => {
+    if (!user) { navigate(`/auth/login?redirect=${encodeURIComponent(location.pathname)}`); return; }
+    setShowMessageModal(true);
+  };
   const [craftsman, setCraftsman] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -165,7 +173,7 @@ export default function CraftsmanProfilePage() {
           </div>
           <div className="cp-actions">
             <button 
-              onClick={() => setShowMessageModal(true)} 
+              onClick={openMessage} 
               className="btn btn-secondary btn-lg"
               style={{ marginRight: '10px' }}
             >
@@ -217,36 +225,36 @@ export default function CraftsmanProfilePage() {
 
       {/* Message Modal */}
       {showMessageModal && (
-        <div className="modal-overlay" onClick={() => setShowMessageModal(false)}>
-          <div className="modal-content animate-zoomIn" onClick={e => e.stopPropagation()} style={{maxWidth: '400px'}}>
-            <div className="modal-header">
-              <h3>Xabar yuborish</h3>
-              <button className="close-btn" onClick={() => setShowMessageModal(false)}><X size={20}/></button>
-            </div>
-            <div className="modal-body">
-              <form onSubmit={handleSendMessage}>
-                <div className="form-group">
-                  <label className="form-label">Kimga: {craftsman.shopName || craftsman.name}</label>
-                  <textarea 
-                    className="form-input" 
-                    rows={4} 
-                    placeholder="Xabaringiz matni..."
-                    value={messageText}
-                    onChange={e => setMessageText(e.target.value)}
-                    autoFocus
-                    required
-                  />
-                </div>
-                <div className="modal-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => setShowMessageModal(false)}>Yopish</button>
-                  <button type="submit" className="btn btn-primary" disabled={isSendingMessage || !messageText.trim()}>
-                    {isSendingMessage ? 'Yuborilmoqda...' : 'Yuborish'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
+        <Modal
+          size="sm"
+          title="Ustaga xabar"
+          description={`${craftsman.shopName || craftsman.name} sizga shu yerda javob beradi. Javobni profilingizdagi Xabarlar bo'limida ko'rasiz.`}
+          onClose={() => setShowMessageModal(false)}
+          busy={isSendingMessage}
+          footer={(
+            <>
+              <button type="button" className="btn btn-ghost" onClick={() => setShowMessageModal(false)} disabled={isSendingMessage}>Bekor qilish</button>
+              <button type="submit" form="craftsman-message-form" className="btn btn-primary" disabled={isSendingMessage || !messageText.trim()}>
+                {isSendingMessage ? 'Yuborilmoqda…' : 'Xabarni yuborish'}
+              </button>
+            </>
+          )}
+        >
+          <form id="craftsman-message-form" onSubmit={handleSendMessage}>
+            <label className="form-label" htmlFor="craftsman-message">Xabaringiz</label>
+            <textarea
+              id="craftsman-message"
+              className="form-input"
+              rows={5}
+              maxLength={1000}
+              placeholder="Masalan: buyurtma qancha vaqtda tayyor bo'ladi? O'lchamini o'zgartirish mumkinmi?"
+              value={messageText}
+              onChange={e => setMessageText(e.target.value)}
+              required
+            />
+            <p className="modal-hint">{messageText.length}/1000</p>
+          </form>
+        </Modal>
       )}
     </div>
   );

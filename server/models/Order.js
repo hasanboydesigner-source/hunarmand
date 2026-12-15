@@ -21,6 +21,7 @@ const orderSchema = new mongoose.Schema(
       region: { type: String, required: true },
       city: { type: String, required: true },
       street: { type: String, required: true },
+      note: { type: String, default: '' },
     },
     customerId: {
       type: mongoose.Schema.Types.ObjectId,

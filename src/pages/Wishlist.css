@@ -1,0 +1,26 @@
+.wl-wrap { padding-top: 40px; padding-bottom: 64px; }
+.wl-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 28px;
+}
+.wl-head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); }
+.wl-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+.wl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 72px 20px;
+  text-align: center;
+  background: var(--bg-secondary);
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-lg);
+}
+.wl-empty svg { color: var(--anor); opacity: 0.55; }
+.wl-empty h2 { margin: 4px 0 0; font-size: 22px; }
+.wl-empty p { margin: 0 0 8px; max-width: 420px; color: var(--text-secondary); line-height: 1.6; }
+.wl-empty .btn { display: inline-flex; align-items: center; gap: 6px; }

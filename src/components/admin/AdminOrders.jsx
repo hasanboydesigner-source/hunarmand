@@ -3,8 +3,7 @@ import { Phone, MapPin } from 'lucide-react';
 import { fmtMoney, fmtDate, shortId, ORDER_STATUS, ORDER_NEXT, ORDER_ACTION_LABEL } from './adminFormat';
 import { Pill, EmptyState, Dialog, ConfirmDialog, SearchField, Segments } from './AdminUI';
 
-const PAYMENT = { cod: 'Naqd (yetkazganda)', payme: 'Payme', click: 'Click', uzcard: 'Uzcard', humo: 'Humo' };
-const DELIVERY = { standard: 'Standart (3–5 kun)', express: 'Tezkor (1–2 kun)', pickup: 'Olib ketish' };
+import { PAYMENT_LABELS as PAYMENT, DELIVERY_LABELS as DELIVERY } from '../../data/constants';
 
 function OrderDialog({ order, craftsman, onMove, onClose }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -45,6 +44,7 @@ function OrderDialog({ order, craftsman, onMove, onClose }) {
           <div><dt>Xaridor</dt><dd>{order.customer?.name}</dd></div>
           <div><dt>Telefon</dt><dd><a href={`tel:${order.customer?.phone}`}><Phone size={14} /> {order.customer?.phone}</a></dd></div>
           <div className="is-full"><dt>Manzil</dt><dd><MapPin size={14} /> {[order.customer?.region, order.customer?.city, order.customer?.street].filter(Boolean).join(', ')}</dd></div>
+          {order.customer?.note && <div className="is-full"><dt>Izoh</dt><dd>{order.customer.note}</dd></div>}
           <div><dt>Usta</dt><dd>{craftsman ? (craftsman.shopName || craftsman.name) : '—'}</dd></div>
           <div><dt>To'lov</dt><dd>{PAYMENT[order.paymentMethod] || order.paymentMethod}</dd></div>
           <div><dt>Yetkazish</dt><dd>{DELIVERY[order.deliveryMethod] || order.deliveryMethod}</dd></div>

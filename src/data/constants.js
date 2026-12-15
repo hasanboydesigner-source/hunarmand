@@ -11,6 +11,27 @@ export const CATEGORIES = [
   { id: 'kandakorlik', label: 'Kandakorlik', labelRu: 'Резьба', icon: 'GiChisel', color: '#16a34a' },
 ];
 
+/* Products and profiles store the craft either as its id ("misgarlik") or as
+   the label a craftsman picked ("Misgarlik", "Yog'och"), with any of the
+   apostrophe variants Uzbek text uses. Fold all of them to one id. */
+const foldCraft = (s) => String(s || '')
+  .toLowerCase()
+  .replace(/[ʻʼ'`‘’]/g, '')
+  .replace(/\s+/g, '')
+  .trim();
+
+export const toCategoryId = (value) => {
+  const key = foldCraft(value);
+  if (!key) return '';
+  const hit = CATEGORIES.find((c) => [c.id, c.label, c.labelRu, c.labelEn].some((v) => v && foldCraft(v) === key));
+  return hit ? hit.id : key;
+};
+
+export const findCategory = (value) => {
+  const id = toCategoryId(value);
+  return CATEGORIES.find((c) => c.id === id) || null;
+};
+
 export const REGIONS = [
   'Toshkent', 'Samarqand', 'Buxoro', 'Namangan', 'Andijon',
   'Fargʻona', 'Xorazm', 'Surxondaryo', 'Qashqadaryo', 'Jizzax',
@@ -60,3 +81,13 @@ export const getDiscount = (price, original) =>
 
 export const getInitials = (name) =>
   name?.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) || '??';
+
+/* Labels for values stored on orders (checkout writes the ids). Older orders used cash/card/online and delivery/pickup. */
+export const PAYMENT_LABELS = {
+  payme: 'Payme', click: 'Click', uzcard: 'Uzcard', humo: 'Humo',
+  cod: 'Naqd pul (yetkazganda)', cash: 'Naqd pul', card: 'Karta', online: "Onlayn to'lov",
+};
+export const DELIVERY_LABELS = {
+  standard: 'Standart, 3–5 kun', express: 'Tezkor, 1–2 kun',
+  delivery: 'Yetkazib berish', pickup: "O'zi olib ketadi",
+};

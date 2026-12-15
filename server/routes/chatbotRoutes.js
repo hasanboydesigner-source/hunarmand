@@ -1,9 +1,8 @@
 import express from 'express';
-import { GoogleGenAI } from '@google/genai';
-import Groq from 'groq-sdk';
 import Product from '../models/Product.js';
 import dotenv from 'dotenv';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { generate } from '../config/ai.js';
 dotenv.config();
 
 const router = express.Router();
@@ -64,95 +63,12 @@ Do'konimizda mavjud mahsulotlar:
 ${productListText}
 `;
 
-    // Prepare messages
-    const chatMessages = messages.map(m => ({
-      role: m.role === 'ai' || m.role === 'model' ? 'assistant' : 'user',
-      content: m.text
-    }));
-
-    let responseText = null;
-
-    // =============================================
-    // 1) TRY GROQ FIRST (Free, fast, no billing)
-    // =============================================
-    if (process.env.GROQ_API_KEY) {
-      const groqModels = [
-        'llama-3.3-70b-versatile',
-        'llama-3.1-70b-versatile',
-        'llama-3.1-8b-instant',
-        'gemma2-9b-it',
-      ];
-
-      const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-      for (const modelName of groqModels) {
-        try {
-          console.log(`[Chatbot] Groq model sinab ko'rilmoqda: ${modelName}...`);
-          const completion = await groq.chat.completions.create({
-            model: modelName,
-            messages: [
-              { role: 'system', content: systemInstruction },
-              ...chatMessages
-            ],
-            temperature: 0.4,
-            max_tokens: 1024,
-          });
-
-          const text = completion.choices?.[0]?.message?.content;
-          if (text) {
-            responseText = text;
-            console.log(`[Chatbot] Groq muvaffaqiyatli: ${modelName}`);
-            break;
-          }
-        } catch (err) {
-          console.warn(`[Chatbot] Groq xatolik ${modelName}:`, err.message);
-        }
-      }
-    }
-
-    // =============================================
-    // 2) FALLBACK TO GEMINI
-    // =============================================
-    if (!responseText && process.env.GEMINI_API_KEY) {
-      const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-      const geminiMessages = messages.map(m => ({
-        role: m.role === 'ai' || m.role === 'model' ? 'model' : 'user',
-        parts: [{ text: m.text }]
-      }));
-
-      const geminiModels = [
-        'gemini-2.5-flash-preview-05-20',
-        'gemini-2.5-pro-preview-05-06',
-        'gemini-2.0-flash',
-        'gemini-2.0-flash-lite',
-        'gemini-1.5-flash',
-        'gemini-1.5-pro',
-      ];
-
-      for (const modelName of geminiModels) {
-        try {
-          console.log(`[Chatbot] Gemini model sinab ko'rilmoqda: ${modelName}...`);
-          const response = await ai.models.generateContent({
-            model: modelName,
-            contents: geminiMessages,
-            config: {
-              systemInstruction: systemInstruction,
-              temperature: 0.4,
-            }
-          });
-
-          if (response && response.text) {
-            responseText = response.text;
-            console.log(`[Chatbot] Gemini muvaffaqiyatli: ${modelName}`);
-            break;
-          }
-        } catch (err) {
-          console.warn(`[Chatbot] Gemini xatolik ${modelName}:`, err.message);
-          if (err.status === 401 || err.status === 403) break;
-        }
-      }
-    }
+    const result = await generate({
+      system: systemInstruction,
+      messages: messages.map(m => ({ role: m.role === 'ai' || m.role === 'model' ? 'model' : 'user', text: m.text })),
+      temperature: 0.4,
+    });
+    const responseText = result?.text || null;
 
     // =============================================
     // 3) SEND RESPONSE

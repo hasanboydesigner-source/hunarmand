@@ -38,7 +38,7 @@
   border-bottom: 1px solid var(--border-light);
   font-weight: 700; font-size: 14px;
 }
-.filters-header h3 { display: flex; align-items: center; gap: 8px; }
+.filters-header h2 { margin: 0; font-family: var(--font-body); font-size: 15px; font-weight: 700; }
 .clear-filters { font-size: 12px; color: var(--brand-500); font-weight: 600; }
 
 .active-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--border-light); }
@@ -94,11 +94,9 @@
   .pph-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
   .pph-search { min-width: unset; width: 100%; }
   .products-layout { flex-direction: column; }
-  .filters-sidebar { width: 100%; position: static; display: none; }
-  .filters-sidebar.open { display: block; }
+  .filters-sidebar { display: none; }
   .mobile-filter-btn { display: flex; }
-  .products-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
-  .toolbar-right { margin-left: 0; justify-content: space-between; }
+  .toolbar-right { margin-left: auto; }
 }
 @media (max-width: 480px) {
   .products-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
@@ -108,62 +106,55 @@
   .products-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
 }
 
-/* Dual Range Slider */
-.dual-slider-container {
-  position: relative;
-  width: 100%;
-  height: 30px;
-  margin-top: 15px;
-  margin-bottom: 20px;
+
+/* Sidebar scrolls on its own when the filters are taller than the screen */
+.filters-sidebar { max-height: calc(100vh - var(--header-height) - 40px); overflow-y: auto; scrollbar-width: thin; }
+
+/* Selected filters, shown above the results */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-200);
+  color: var(--lojuvard);
+  font-size: 12.5px;
+  font-weight: 600;
 }
-.dual-slider-track {
-  position: absolute;
-  top: 12px;
-  left: 0;
-  right: 0;
-  height: 6px;
-  border-radius: 3px;
-  background-color: var(--border-light, var(--border-light));
-  z-index: 1;
+.filter-chip:hover { background: var(--lojuvard); border-color: var(--lojuvard); color: #fff; }
+.filter-chip:focus-visible, .view-btn:focus-visible, .mobile-filter-btn:focus-visible { outline: 2px solid var(--lojuvard); outline-offset: 2px; }
+
+.mobile-filter-btn { align-items: center; gap: 6px; }
+.mf-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--lojuvard);
+  color: #fff;
+  font-size: 11px;
 }
-.dual-slider-range {
-  position: absolute;
-  top: 12px;
-  height: 6px;
-  border-radius: 3px;
-  background-color: var(--brand-500, var(--brand-500));
-  z-index: 2;
-}
-.dual-slider-input {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  width: 100%;
-  -webkit-appearance: none;
-  appearance: none;
-  pointer-events: none;
-  background: none;
-  z-index: 3;
-}
-.dual-slider-input::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  pointer-events: auto;
-  width: 18px;
-  height: 18px;
+
+.no-results-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 4px;
   border-radius: 50%;
-  background: white;
-  border: 2px solid var(--brand-500, var(--brand-500));
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  background: var(--brand-50);
+  color: var(--lojuvard);
 }
-.dual-slider-input::-moz-range-thumb {
-  pointer-events: auto;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: white;
-  border: 2px solid var(--brand-500, var(--brand-500));
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+.no-results .btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* Mobile filter sheet: the filter groups sit flush inside the dialog */
+.filters-sheet .modal-body { padding: 4px 0; }
+
+@media (max-width: 768px) {
+  .filter-chips { order: 3; flex-basis: 100%; }
 }

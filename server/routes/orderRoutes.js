@@ -34,9 +34,12 @@ router.post('/', protect, async (req, res, next) => {
   try {
     const { customer = {}, items, paymentMethod, deliveryMethod } = req.body;
 
-    for (const field of ['name', 'phone', 'region', 'city', 'street']) {
+    // Pickup orders need only who collects them; deliveries need the full address.
+    const isPickup = deliveryMethod === 'pickup';
+    const required = isPickup ? ['name', 'phone'] : ['name', 'phone', 'region', 'city', 'street'];
+    for (const field of required) {
       if (!String(customer[field] || '').trim()) {
-        return res.status(400).json({ message: "Yetkazib berish manzilini to'liq kiriting" });
+        return res.status(400).json({ message: isPickup ? 'Ism va telefon raqamini kiriting' : "Yetkazib berish manzilini to'liq kiriting" });
       }
     }
     if (!Array.isArray(items) || items.length === 0) {
@@ -96,8 +99,9 @@ router.post('/', protect, async (req, res, next) => {
     const grandSubtotal = products.reduce((s, p) => s + p.price * wanted.get(String(p._id)), 0);
     const shipping = shippingFor(grandSubtotal, delivery);
     const cleanCustomer = Object.fromEntries(
-      ['name', 'phone', 'region', 'city', 'street'].map((k) => [k, String(customer[k]).trim()]),
+      ['name', 'phone', 'region', 'city', 'street'].map((k) => [k, String(customer[k] || '').trim() || (isPickup ? "O'zi olib ketadi" : '')]),
     );
+    cleanCustomer.note = String(customer.note || '').trim().slice(0, 300);
 
     const docs = [...groups.entries()].map(([craftsmanId, lines], index) => {
       const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0);

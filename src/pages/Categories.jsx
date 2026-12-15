@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CATEGORIES, MOCK_PRODUCTS, API_URL } from '../data/constants';
+import { CATEGORIES, MOCK_PRODUCTS, API_URL, toCategoryId } from '../data/constants';
 import CategoryIcon from '../components/CategoryIcon';
 import axios from 'axios';
 import { ArrowRight, Package } from 'lucide-react';
@@ -15,12 +15,14 @@ const CATEGORY_META = {
   'toʻqimachilik': { img: 'https://images.uzum.uz/d2qt9334eu2h0tmq2smg/original.jpg' },
   naqqoshlik:      { img: 'https://www.advantour.com/img/uzbekistan/bukhara/ustoz-shogird-miniature-workshop3.jpg' },
   misgarlik:       { img: 'https://api.society.uz/media/news/BQ8A4028.webp' },
-  kandakorlik:     { img: 'https://silkgranat.uz/wp-content/uploads/2025/01/uzbekskaya-reznaya-shkatulka-uzbek-carved-box.webp' },
+  // The previous kandakorlik photo host went offline; the catalogue's own photo is used instead.
+  kandakorlik:     { img: null },
 };
 
 export default function CategoriesPage() {
   const { t } = useTranslation();
   const [products, setProducts] = useState(MOCK_PRODUCTS);
+  const [craftsmen, setCraftsmen] = useState([]);
 
   useEffect(() => {
     axios.get(`${API_URL}/products`)
@@ -30,7 +32,12 @@ export default function CategoriesPage() {
         }
       })
       .catch(err => console.error("Xatolik:", err));
+    axios.get(`${API_URL}/auth/craftsmen`)
+      .then(res => setCraftsmen(Array.isArray(res.data) ? res.data : []))
+      .catch(() => {});
   }, []);
+
+  const regionCount = new Set(craftsmen.map(c => c.region).filter(Boolean)).size;
 
   return (
     <div className="categories-page page-with-header">
@@ -47,9 +54,9 @@ export default function CategoriesPage() {
       <div className="cat-stats-bar">
         <div className="container cat-stats-inner">
           <div className="cat-stat"><strong>{CATEGORIES.length}</strong><span>{t('categories_page.stat_category')}</span></div>
-          <div className="cat-stat"><strong>{products.length}+</strong><span>{t('categories_page.stat_product')}</span></div>
-          <div className="cat-stat"><strong>4</strong><span>{t('categories_page.stat_craftsman')}</span></div>
-          <div className="cat-stat"><strong>8+</strong><span>{t('categories_page.stat_region')}</span></div>
+          {products.length > 0 && <div className="cat-stat"><strong>{products.length}</strong><span>{t('categories_page.stat_product')}</span></div>}
+          {craftsmen.length > 0 && <div className="cat-stat"><strong>{craftsmen.length}</strong><span>{t('categories_page.stat_craftsman')}</span></div>}
+          {regionCount > 0 && <div className="cat-stat"><strong>{regionCount}</strong><span>{t('categories_page.stat_region')}</span></div>}
         </div>
       </div>
 
@@ -57,13 +64,7 @@ export default function CategoriesPage() {
       <div className="container cat-grid-wrap">
         <div className="cat-grid">
           {CATEGORIES.map((cat) => {
-            const count = products.filter(p => {
-              const pCat = p.category?.toLowerCase() || '';
-              const matchedCategory = CATEGORIES.find(c => 
-                c.id === pCat || c.label.toLowerCase() === pCat
-              );
-              return (matchedCategory ? matchedCategory.id : pCat) === cat.id;
-            }).length;
+            const count = products.filter(p => toCategoryId(p.category) === cat.id).length;
             
             return (
               <Link
@@ -74,7 +75,7 @@ export default function CategoriesPage() {
                 {/* Cover image */}
                 <div className="cat-card-img-wrap">
                   {/* Provide fallback for img since CATEGORY_META is removed from constants later maybe? We should keep img logic */}
-                  <img src={CATEGORY_META[cat.id]?.img} alt={t(`categories_data.${cat.id}.label`, { defaultValue: cat.label })} className="cat-card-img" />
+                  <img src={CATEGORY_META[cat.id]?.img || products.find(p => toCategoryId(p.category) === cat.id && p.image)?.image} loading="lazy" alt={t(`categories_data.${cat.id}.label`, { defaultValue: cat.label })} className="cat-card-img" />
                   <div className="cat-card-overlay" />
                   <div className="cat-card-icon-wrap" style={{ background: cat.color + '22', borderColor: cat.color + '44' }}>
                     <span style={{ color: cat.color }}>

@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { useState } from 'react';
+import Modal from '../Modal';
 
 export function Pill({ tone = 'neutral', children }) {
   return <span className={`adm-pill adm-pill-${tone}`}>{children}</span>;
@@ -16,41 +15,12 @@ export function EmptyState({ title, text, action }) {
   );
 }
 
-// Accessible modal: focus moves in, Escape closes, page behind is inert to clicks.
-export function Dialog({ title, onClose, children, footer, wide = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const prev = document.activeElement;
-    ref.current?.querySelector('input, textarea, button:not(.adm-dialog-x)')?.focus();
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-      prev?.focus?.();
-    };
-  }, [onClose]);
-
-  return createPortal(
-    <div className="adm-overlay" onMouseDown={onClose}>
-      <div
-        ref={ref}
-        className={`adm-dialog ${wide ? 'is-wide' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        <header className="adm-dialog-head">
-          <h2>{title}</h2>
-          <button type="button" className="adm-icon-btn adm-dialog-x" onClick={onClose} aria-label="Yopish"><X size={18} /></button>
-        </header>
-        <div className="adm-dialog-body">{children}</div>
-        {footer && <footer className="adm-dialog-foot">{footer}</footer>}
-      </div>
-    </div>,
-    document.body,
+// Thin wrapper so admin screens share the site-wide dialog (focus trap, Escape, bottom sheet on phones).
+export function Dialog({ title, onClose, children, footer, wide = false, description }) {
+  return (
+    <Modal title={title} description={description} onClose={onClose} footer={footer} size={wide ? 'lg' : 'md'}>
+      {children}
+    </Modal>
   );
 }
 
@@ -58,9 +28,7 @@ export function ConfirmDialog({ title, text, confirmLabel, danger, onConfirm, on
   const [busy, setBusy] = useState(false);
   const run = async () => {
     setBusy(true);
-    await onConfirm();
-    setBusy(false);
-    onClose();
+    try { await onConfirm(); onClose(); } finally { setBusy(false); }
   };
   return (
     <Dialog
@@ -68,8 +36,8 @@ export function ConfirmDialog({ title, text, confirmLabel, danger, onConfirm, on
       onClose={onClose}
       footer={(
         <>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Bekor qilish</button>
-          <button type="button" className={`btn ${danger ? 'btn-accent' : 'btn-primary'}`} onClick={run} disabled={busy}>{confirmLabel}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>Bekor qilish</button>
+          <button type="button" className={`btn ${danger ? 'btn-accent' : 'btn-primary'}`} onClick={run} disabled={busy} aria-busy={busy}>{busy ? 'Bajarilmoqda…' : confirmLabel}</button>
         </>
       )}
     >

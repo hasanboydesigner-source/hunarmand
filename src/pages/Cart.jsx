@@ -68,9 +68,9 @@ export default function CartPage() {
           {Object.entries(byCraftsman).map(([groupKey, { craftsman, items: groupItems }]) => (
             <div key={groupKey} className="craftsman-group">
               <div className="craftsman-group-header">
-                <div className="avatar avatar-sm">{getInitials(craftsman?.name)}</div>
-                <strong>{craftsman?.name}</strong>
-                <span className="craftsman-group-region">• {craftsman?.region}</span>
+                <div className="avatar avatar-sm">{getInitials(craftsman?.shopName || craftsman?.name)}</div>
+                <strong>{craftsman?.shopName || craftsman?.name}</strong>
+                {craftsman?.region && <span className="craftsman-group-region">{craftsman.region}</span>}
                 <Link to={`/craftsmen/${craftsman?._id || craftsman?.id}`} className="view-shop-link">
                   <ExternalLink size={13} /> Do'konni ko'rish
                 </Link>
@@ -79,7 +79,7 @@ export default function CartPage() {
               {groupItems.map((item) => (
                 <div key={item.key} className="cart-item">
                   <div className="ci-product">
-                    <img src={item.image} alt={item.title} className="ci-img" />
+                    <img src={item.image} alt="" className="ci-img" />
                     <div className="ci-info">
                       <Link to={`/products/${item.id}`} className="ci-title">{item.title}</Link>
                       {item.variant && <p className="ci-variant">{item.variant}</p>}
@@ -89,10 +89,12 @@ export default function CartPage() {
                   <div className="ci-price">{formatPrice(item.price)}</div>
                   <div className="ci-actions-wrapper">
                     <div className="ci-qty">
-                      <button className="qty-btn-sm" onClick={() => updateQuantity(item.key, item.quantity-1)}><Minus size={12}/></button>
+                      <button type="button" className="qty-btn-sm" aria-label="Kamaytirish" onClick={() => updateQuantity(item.key, item.quantity-1)}><Minus size={12}/></button>
                       <span>{item.quantity}</span>
                       <button
+                        type="button"
                         className="qty-btn-sm"
+                        aria-label="Ko'paytirish"
                         onClick={() => {
                           if (item.inStock !== undefined && item.quantity >= item.inStock) {
                             toast.warning(`Omborda faqat ${item.inStock} ta mavjud!`, { icon: '⚠️' });
@@ -104,7 +106,7 @@ export default function CartPage() {
                     </div>
                     <div className="ci-total">
                       <strong>{formatPrice(item.price * item.quantity)}</strong>
-                      <button className="ci-remove" onClick={() => handleRemove(item.key, item.title)}>
+                      <button type="button" className="ci-remove" aria-label={`${item.title} — savatdan olib tashlash`} onClick={() => handleRemove(item.key, item.title)}>
                         <Trash2 size={14} />
                       </button>
                     </div>

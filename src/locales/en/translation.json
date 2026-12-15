@@ -161,7 +161,15 @@
     "enter_email": "Enter email",
     "invalid_email": "Invalid email format",
     "reset_sent": "Reset link sent to your email!",
-    "google_restricted": "Currently, signing in with a Google account is restricted! ⚠️"
+    "google_restricted": "Currently, signing in with a Google account is restricted! ⚠️",
+    "err_email": "Enter a valid email address",
+    "err_password_required": "Enter your password",
+    "err_network": "Couldn't reach the server. Check your connection and try again.",
+    "err_name": "Enter your name",
+    "err_phone": "Phone number is incomplete",
+    "err_region": "Choose a region",
+    "hide_password": "Hide password",
+    "show_password": "Show password"
   },
   "categories_page": {
     "eyebrow": "Crafting Directions",
@@ -246,13 +254,16 @@
     "stat_products": "Products",
     "stat_sales": "Sales",
     "stat_experience": "Years of exp",
-    "default_bio": "Welcome to our workshop!"
+    "default_bio": "Welcome to our workshop!",
+    "count_one": "{{count}} craftsman",
+    "count_other": "{{count}} craftsmen"
   },
   "home2": {
     "hero_title": "Things made by a master’s hand",
     "hero_sub": "Rishton ceramics, Bukhara gold embroidery, Margilan atlas silk and Chust knives — straight from the people who made them, with no middlemen.",
     "hero_cta": "Browse the catalogue",
     "hero_cta2": "Meet the makers",
+    "wheel_label": "Rishton pottery: browse ceramics",
     "fact_makers": "makers",
     "fact_items": "pieces",
     "fact_crafts": "crafts",
@@ -290,5 +301,41 @@
     "text": "The link may be outdated or the address mistyped. Continue from the home page or the catalogue.",
     "home": "Home",
     "catalog": "Catalogue"
+  },
+  "wishlist_page": {
+    "title": "Wishlist",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "empty_title": "Nothing saved yet",
+    "empty_text": "Tap the heart on any product card and it will be kept here.",
+    "browse": "Browse the catalogue"
+  },
+  "search_modal": {
+    "title": "Search",
+    "placeholder": "Product, maker or craft",
+    "close": "Close",
+    "clear": "Clear",
+    "by_photo": "Search by photo",
+    "by_photo_hint": "Upload, drop or paste (Ctrl+V) a photo of an item — we'll find similar ones.",
+    "drop": "Drop the photo here — we'll find similar items",
+    "analyzing": "Looking at your photo…",
+    "analyzing_sub": "Matching by item type, material and pattern.",
+    "found_one": "{{count}} similar item found",
+    "found_other": "{{count}} similar items found",
+    "not_found": "No similar items found",
+    "failed": "Photo search didn't work",
+    "retry": "Try again",
+    "another_photo": "Upload another photo",
+    "search_by_text": "Search by words",
+    "products": "Products",
+    "see_all": "All results for “{{query}}”",
+    "empty": "Nothing found for “{{query}}”",
+    "empty_hint": "Try another word or search by photo.",
+    "recent": "Recent searches",
+    "popular": "Best sellers",
+    "crafts": "Crafts",
+    "err_type": "Upload a JPG, PNG or WEBP image.",
+    "err_size": "The photo must be 6 MB or smaller.",
+    "err_network": "Couldn't reach the server. Check your connection and try again."
   }
 }

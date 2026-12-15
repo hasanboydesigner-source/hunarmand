@@ -161,7 +161,15 @@
     "enter_email": "Emailni kiriting",
     "invalid_email": "Noto'g'ri email formati",
     "reset_sent": "Tiklash havolasi emailga yuborildi!",
-    "google_restricted": "Hozirda Google account orqali kirish imkoniyati cheklangan! ⚠️"
+    "google_restricted": "Hozirda Google account orqali kirish imkoniyati cheklangan! ⚠️",
+    "err_email": "Email manzilini to'g'ri kiriting",
+    "err_password_required": "Parolni kiriting",
+    "err_network": "Serverga ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+    "err_name": "Ismingizni kiriting",
+    "err_phone": "Telefon raqami to'liq emas",
+    "err_region": "Viloyatni tanlang",
+    "hide_password": "Parolni yashirish",
+    "show_password": "Parolni ko'rsatish"
   },
   "categories_page": {
     "eyebrow": "Hunarmandchilik yo'nalishlari",
@@ -246,13 +254,16 @@
     "stat_products": "Mahsulot",
     "stat_sales": "Sotuv",
     "stat_experience": "Tajriba yili",
-    "default_bio": "Ustaxonamizga xush kelibsiz!"
+    "default_bio": "Ustaxonamizga xush kelibsiz!",
+    "count_one": "{{count}} ta hunarmand",
+    "count_other": "{{count}} ta hunarmand"
   },
   "home2": {
     "hero_title": "Ustaning qoʻli tekkan buyumlar",
     "hero_sub": "Rishton kosalari, Buxoro zardoʻzi, Margʻilon atlasi va Chust pichoqlari — vositachisiz, toʻgʻridan-toʻgʻri ularni yasagan ustalardan.",
     "hero_cta": "Katalogni koʻrish",
     "hero_cta2": "Ustalar bilan tanishing",
+    "wheel_label": "Rishton kulolchiligi: keramika buyumlari",
     "fact_makers": "usta",
     "fact_items": "buyum",
     "fact_crafts": "hunar turi",
@@ -290,5 +301,41 @@
     "text": "Havola eskirgan yoki manzilda xato bor. Bosh sahifadan yoki katalogdan davom eting.",
     "home": "Bosh sahifa",
     "catalog": "Katalog"
+  },
+  "wishlist_page": {
+    "title": "Sevimlilar",
+    "count_one": "{{count}} ta mahsulot",
+    "count_other": "{{count}} ta mahsulot",
+    "empty_title": "Hozircha sevimlilar yo'q",
+    "empty_text": "Mahsulot kartasidagi yurakchani bosing — u shu yerda saqlanadi va keyin tezda topasiz.",
+    "browse": "Katalogni ko'rish"
+  },
+  "search_modal": {
+    "title": "Qidirish",
+    "placeholder": "Mahsulot, usta yoki hunar turi",
+    "close": "Yopish",
+    "clear": "Tozalash",
+    "by_photo": "Rasm bo'yicha qidirish",
+    "by_photo_hint": "Buyum rasmini yuklang, tashlang yoki joylashtiring (Ctrl+V) — o'xshashlarini topamiz.",
+    "drop": "Rasmni shu yerga tashlang — o'xshash buyumlarni topamiz",
+    "analyzing": "Rasm ko'rib chiqilmoqda…",
+    "analyzing_sub": "Buyum turi, material va naqshiga qarab o'xshashlarini qidiryapmiz.",
+    "found_one": "{{count}} ta o'xshash buyum topildi",
+    "found_other": "{{count}} ta o'xshash buyum topildi",
+    "not_found": "O'xshash buyum topilmadi",
+    "failed": "Rasm bo'yicha qidirib bo'lmadi",
+    "retry": "Qayta urinish",
+    "another_photo": "Boshqa rasm yuklash",
+    "search_by_text": "So'z bilan qidirish",
+    "products": "Mahsulotlar",
+    "see_all": "«{{query}}» bo‘yicha barcha natijalar",
+    "empty": "«{{query}}» bo‘yicha hech narsa topilmadi",
+    "empty_hint": "Boshqa so'z bilan yoki rasm yuklab qidirib ko'ring.",
+    "recent": "So'nggi qidiruvlar",
+    "popular": "Ko'p sotilayotganlar",
+    "crafts": "Hunar turlari",
+    "err_type": "JPG, PNG yoki WEBP formatidagi rasm yuklang.",
+    "err_size": "Rasm 6 MB dan katta bo'lmasin.",
+    "err_network": "Serverga ulanib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."
   }
 }

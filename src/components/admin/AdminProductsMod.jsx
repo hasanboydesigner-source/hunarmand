@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, X, Trash2, RotateCcw, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CATEGORIES } from '../../data/constants';
+import { findCategory } from '../../data/constants';
 import { fmtMoney, fmtDate, PRODUCT_STATUS } from './adminFormat';
 import { Pill, EmptyState, Dialog, ConfirmDialog, SearchField, Segments } from './AdminUI';
 
@@ -73,7 +73,7 @@ export default function AdminProducts({ data }) {
         || p.craftsman?.shopName?.toLowerCase().includes(needle)));
   }, [products, filter, q]);
 
-  const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || id;
+  const catLabel = (value) => findCategory(value)?.label || value;
 
   return (
     <div className="adm-stack">

@@ -7,13 +7,14 @@ import 'swiper/css/navigation';
 import 'swiper/css/thumbs';
 import 'swiper/css/free-mode';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { MOCK_PRODUCTS, CATEGORIES, formatPrice, getDiscount, MOCK_CRAFTSMEN, API_URL } from '../data/constants';
+import { MOCK_PRODUCTS, formatPrice, getDiscount, MOCK_CRAFTSMEN, API_URL, toCategoryId, findCategory } from '../data/constants';
 import { useCartStore, useWishlistStore, useAuthStore } from '../store/useStore';
 import ProductCard from '../components/ProductCard';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import CategoryIcon from '../components/CategoryIcon';
 import { toast } from 'react-toastify';
 import { Star, Heart, ShoppingCart, Zap, MapPin, Package, Clock, Shield, ChevronRight, MessageCircle, ExternalLink, Plus, Minus, CheckCircle2, Truck, RotateCcw, Send, X, ShieldCheck, Box } from 'lucide-react';
+import Modal from '../components/Modal';
 import './ProductDetail.css';
 
 export default function ProductDetailPage() {
@@ -26,7 +27,7 @@ export default function ProductDetailPage() {
   
   const addItem = useCartStore((s) => s.addItem);
   const { toggle, has } = useWishlistStore();
-  const { user, isAuthenticated } = useAuthStore();
+  const { user } = useAuthStore();
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('desc');
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -118,7 +119,7 @@ export default function ProductDetailPage() {
         
         // Fetch all products for related (simple logic for demo)
         const { data: allData } = await axios.get(`${API_URL}/products`);
-        setRelated(allData.filter(p => p.category === pData.category && p._id !== id).map(p => enrichProductWithCraftsman(p)).slice(0, 4));
+        setRelated(allData.filter(p => toCategoryId(p.category) === toCategoryId(pData.category) && p._id !== id).map(p => enrichProductWithCraftsman(p)).slice(0, 4));
         
         // Track view
         if (id.length >= 10) {
@@ -158,33 +159,18 @@ export default function ProductDetailPage() {
 
   const images = product.images?.length ? product.images : [product.image];
 
-  const checkAuthAndExecute = () => {
-    if (!isAuthenticated) {
-      toast.error("Xarid qilish uchun avval ro'yxatdan o'ting yoki tizimga kiring!", { 
-        icon: '🔑', 
-        duration: 4000 
-      });
-      const currentUrl = `/products/${product._id || product.id}`;
-      navigate(`/auth/login?redirect=${encodeURIComponent(currentUrl)}`);
-      return false;
-    }
-    return true;
-  };
-
+  // Cart and wishlist live on the device, so guests can use them; sign-in is asked at checkout.
   const handleAddToCart = () => {
-    if (!checkAuthAndExecute()) return;
     addItem(product, qty);
     toast.success(`${qty} ta "${product.title}" savatga qo'shildi!`, { icon: '🛒' });
   };
 
   const handleBuyNow = () => {
-    if (!checkAuthAndExecute()) return;
     addItem(product, qty);
-    navigate('/cart');
+    navigate('/checkout');
   };
 
   const handleWishlist = () => {
-    if (!checkAuthAndExecute()) return;
     toggle(product);
     toast(wished ? 'Sevimlilardan olib tashlandi' : "Sevimlilarga qo'shildi", { icon: wished ? '💔' : '❤️' });
   };
@@ -232,6 +218,12 @@ export default function ProductDetailPage() {
     }
   };
 
+// Messages need an account; send guests to sign in and bring them back here.
+  const openMessage = () => {
+    if (!user) { navigate(`/auth/login?redirect=${encodeURIComponent(location.pathname)}`); return; }
+    setShowMessageModal(true);
+  };
+
   const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!user) {
@@ -268,8 +260,8 @@ export default function ProductDetailPage() {
           <nav className="breadcrumb">
             <Link to="/">Bosh sahifa</Link><ChevronRight size={13} />
             <Link to="/products">Mahsulotlar</Link><ChevronRight size={13} />
-            <Link to={`/products?category=${product.category}`}>
-              {CATEGORIES.find(c => c.id === product.category)?.label}
+            <Link to={`/products?category=${toCategoryId(product.category)}`}>
+              {findCategory(product.category)?.label || product.category}
             </Link><ChevronRight size={13} />
             <span>{product.title}</span>
           </nav>
@@ -356,8 +348,8 @@ export default function ProductDetailPage() {
         {/* ── Right: Info ── */}
         <div className="pd-info">
           <div className="pd-category-tag">
-            <span className="cat-icon-sm"><CategoryIcon name={CATEGORIES.find(c => c.id.toLowerCase() === product.category?.toLowerCase())?.icon} size={13} /></span>
-            {CATEGORIES.find(c => c.id.toLowerCase() === product.category?.toLowerCase())?.label || product.category}
+            <span className="cat-icon-sm"><CategoryIcon name={findCategory(product.category)?.icon} size={13} /></span>
+            {findCategory(product.category)?.label || product.category}
           </div>
           <h1 className="pd-title">{product.title}</h1>
 
@@ -461,7 +453,7 @@ export default function ProductDetailPage() {
             </div>
             <div className="cc-actions">
               <button 
-                onClick={() => setShowMessageModal(true)} 
+                onClick={openMessage} 
                 className="btn btn-secondary btn-sm"
               >
                 <MessageCircle size={13} /> Xabar yozish
@@ -509,7 +501,7 @@ export default function ProductDetailPage() {
                   <tr><td>Og'irligi</td><td>{product.weight || '-'}</td></tr>
                   <tr><td>SKU</td><td>{product.sku || '-'}</td></tr>
                   <tr><td>Tayyorlash vaqti</td><td>{product.preparationTime || product.productionTime || '-'}</td></tr>
-                  <tr><td>Kategoriya</td><td>{CATEGORIES.find(c => c.id === product.category)?.label}</td></tr>
+                  <tr><td>Kategoriya</td><td>{findCategory(product.category)?.label || product.category}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -529,10 +521,10 @@ export default function ProductDetailPage() {
               <div className="reviews-list">
                 {reviews.length === 0 ? (
                   <p className="no-reviews">Hali sharh qoldirilmagan</p>
-                ) : reviews.map((r) => (
-                  <div key={r._id || r.id} className="review-item">
+                ) : reviews.map((r, i) => (
+                  <div key={r._id || r.id || i} className="review-item">
                     <div className="review-header">
-                      <div className="avatar avatar-sm">{r.author[0]}</div>
+                      <div className="avatar avatar-sm">{(r.author || r.name || '?')[0]}</div>
                       <div>
                         <div className="review-author-row">
                           <strong>{r.author}</strong>
@@ -605,7 +597,7 @@ export default function ProductDetailPage() {
         <div className="container pd-related">
           <h2>O'xshash mahsulotlar</h2>
           <div className="products-grid">
-            {related.map((p) => <ProductCard key={p.id} product={p} />)}
+            {related.map((p) => <ProductCard key={p._id || p.id} product={p} />)}
           </div>
         </div>
       )}
@@ -638,36 +630,36 @@ export default function ProductDetailPage() {
 
       {/* Message Modal */}
       {showMessageModal && (
-        <div className="modal-overlay" onClick={() => setShowMessageModal(false)}>
-          <div className="modal-content animate-zoomIn" onClick={e => e.stopPropagation()} style={{maxWidth: '400px'}}>
-            <div className="modal-header">
-              <h3>Xabar yuborish</h3>
-              <button className="close-btn" onClick={() => setShowMessageModal(false)}><X size={20}/></button>
-            </div>
-            <div className="modal-body">
-              <form onSubmit={handleSendMessage}>
-                <div className="form-group">
-                  <label className="form-label">Kimga: {product.craftsman?.shopName || product.craftsman?.name}</label>
-                  <textarea 
-                    className="form-input" 
-                    rows={4} 
-                    placeholder="Xabaringiz matni..."
-                    value={messageText}
-                    onChange={e => setMessageText(e.target.value)}
-                    autoFocus
-                    required
-                  />
-                </div>
-                <div className="modal-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => setShowMessageModal(false)}>Yopish</button>
-                  <button type="submit" className="btn btn-primary" disabled={isSendingMessage || !messageText.trim()}>
-                    {isSendingMessage ? 'Yuborilmoqda...' : 'Yuborish'}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
+        <Modal
+          size="sm"
+          title="Ustaga xabar"
+          description={`${product.craftsman?.shopName || product.craftsman?.name || 'Usta'} sizga shu yerda javob beradi. Javobni profilingizdagi Xabarlar bo'limida ko'rasiz.`}
+          onClose={() => setShowMessageModal(false)}
+          busy={isSendingMessage}
+          footer={(
+            <>
+              <button type="button" className="btn btn-ghost" onClick={() => setShowMessageModal(false)} disabled={isSendingMessage}>Bekor qilish</button>
+              <button type="submit" form="craftsman-message-form" className="btn btn-primary" disabled={isSendingMessage || !messageText.trim()}>
+                {isSendingMessage ? 'Yuborilmoqda…' : 'Xabarni yuborish'}
+              </button>
+            </>
+          )}
+        >
+          <form id="craftsman-message-form" onSubmit={handleSendMessage}>
+            <label className="form-label" htmlFor="craftsman-message">Xabaringiz</label>
+            <textarea
+              id="craftsman-message"
+              className="form-input"
+              rows={5}
+              maxLength={1000}
+              placeholder="Masalan: buyurtma qancha vaqtda tayyor bo'ladi? O'lchamini o'zgartirish mumkinmi?"
+              value={messageText}
+              onChange={e => setMessageText(e.target.value)}
+              required
+            />
+            <p className="modal-hint">{messageText.length}/1000</p>
+          </form>
+        </Modal>
       )}
     </div>
   );

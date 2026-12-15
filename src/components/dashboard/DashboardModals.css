@@ -1,0 +1,134 @@
+/* Product form + order details dialogs (craftsman dashboard) */
+
+.spin { animation: dm-spin 0.9s linear infinite; }
+@keyframes dm-spin { to { transform: rotate(360deg); } }
+
+/* ── Product images ── */
+.pf-images { display: flex; flex-wrap: wrap; gap: 10px; }
+.pf-thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--bg-tertiary);
+}
+.pf-thumb.is-cover { border-color: var(--lojuvard); }
+.pf-thumb-img { display: block; width: 100%; height: 100%; padding: 0; }
+.pf-thumb-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-thumb figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 0;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--lojuvard);
+  pointer-events: none;
+}
+.pf-thumb-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--siyoh) 75%, transparent);
+  color: #fff;
+}
+.pf-thumb-x:hover { background: var(--error); }
+.pf-add {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 84px;
+  height: 84px;
+  border: 1.5px dashed var(--border-medium);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.pf-add:hover, .pf-add:focus-within { border-color: var(--lojuvard); color: var(--lojuvard); }
+.pf-add.is-busy { cursor: progress; }
+.pf-add input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+
+/* ── Order details ── */
+.od-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+.od-total { font-size: 20px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+.od-list { margin: 0; display: grid; gap: 8px; }
+.od-list > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; font-size: 14px; }
+.od-list dt { color: var(--text-muted); }
+.od-list dd { margin: 0; color: var(--text-primary); font-weight: 500; overflow-wrap: anywhere; }
+.od-link { display: inline-flex; align-items: center; gap: 6px; color: var(--lojuvard); font-weight: 600; }
+.od-icon { vertical-align: -2px; color: var(--text-muted); }
+
+.od-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.od-items li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+}
+.od-items img, .od-noimg {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--bg-tertiary);
+}
+.od-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.od-item-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.od-item-meta { font-size: 12.5px; color: var(--text-muted); }
+.od-items strong { font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.od-plain { margin: 0; }
+
+.od-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.od-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.od-step:hover:not(:disabled):not(.is-on) { border-color: var(--lojuvard); color: var(--lojuvard); }
+.od-step.is-on { background: var(--lojuvard); border-color: var(--lojuvard); color: #fff; }
+.od-step.is-danger:hover:not(:disabled):not(.is-on) { border-color: var(--error); color: var(--error); }
+.od-step:disabled { opacity: 0.6; cursor: progress; }
+
+@media (max-width: 600px) {
+  .od-list > div { grid-template-columns: 80px 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.5s; } }

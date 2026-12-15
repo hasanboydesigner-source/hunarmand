@@ -1,8 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Heart, Star, Plus, Check } from 'lucide-react';
 import { useState } from 'react';
-import { useCartStore, useWishlistStore, useAuthStore } from '../store/useStore';
-import { getDiscount, CATEGORIES } from '../data/constants';
+import { useCartStore, useWishlistStore } from '../store/useStore';
+import { getDiscount, findCategory } from '../data/constants';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import './ProductCard.css';
@@ -11,8 +11,6 @@ const fmt = (n) => new Intl.NumberFormat('uz-UZ').format(n || 0);
 
 export default function ProductCard({ product, viewMode = 'grid' }) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { isAuthenticated } = useAuthStore();
   const addItem = useCartStore((s) => s.addItem);
   const { toggle, has } = useWishlistStore();
   const [justAdded, setJustAdded] = useState(false);
@@ -24,19 +22,13 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
   const soldOut = product.inStock === 0;
   const lowStock = product.inStock > 0 && product.inStock <= 3;
   const craftsman = typeof product.craftsman === 'object' ? product.craftsman : null;
-  const cat = CATEGORIES.find((c) => c.id === product.category);
+  const cat = findCategory(product.category);
   const catLabel = cat ? (i18n.language === 'ru' ? cat.labelRu : cat.label) : product.category;
   const hasReviews = Number(product.reviewCount) > 0;
-
-  const requireLogin = (message) => {
-    toast.info(message);
-    navigate(`/auth/login?redirect=${encodeURIComponent(href)}`);
-  };
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAuthenticated) return requireLogin("Savatga qo'shish uchun hisobingizga kiring");
     addItem(product);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1400);
@@ -46,7 +38,6 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
   const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAuthenticated) return requireLogin("Sevimlilarga qo'shish uchun hisobingizga kiring");
     toggle(product);
   };
 

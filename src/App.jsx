@@ -38,14 +38,15 @@ function ProtectedRoute({ children, redirect = '/auth/login' }) {
   const { isAuthenticated } = useAuthStore();
   const location = useLocation();
   if (!isAuthenticated) {
-    return <Navigate to={`${redirect}?redirect=${location.pathname}`} replace />;
+    return <Navigate to={`${redirect}?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   }
   return children;
 }
 
 function RoleRoute({ children, role, redirect = '/' }) {
   const { user, isAuthenticated } = useAuthStore();
-  if (!isAuthenticated) return <Navigate to="/auth/login" replace />;
+  const location = useLocation();
+  if (!isAuthenticated) return <Navigate to={`/auth/login?redirect=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   const hasRole = Array.isArray(role) ? role.includes(user?.role) : user?.role === role;
   if (!hasRole) return <Navigate to={redirect} replace />;
   return children;

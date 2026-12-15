@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, MapPin, BadgeCheck } from 'lucide-react';
-import { CATEGORIES, API_URL } from '../data/constants';
+import { CATEGORIES, API_URL, toCategoryId } from '../data/constants';
 import { useUIStore } from '../store/useStore';
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
@@ -66,7 +66,7 @@ export default function HomePage() {
 
   const countsByCraft = useMemo(() => {
     const map = {};
-    for (const p of products) map[p.category] = (map[p.category] || 0) + 1;
+    for (const p of products) { const id = toCategoryId(p.category); map[id] = (map[id] || 0) + 1; }
     return map;
   }, [products]);
 
@@ -190,7 +190,7 @@ export default function HomePage() {
             </header>
             <ul className="hm-maker-list">
               {makers.map((m) => {
-                const cat = CATEGORIES.find((c) => c.id === m.specialty);
+                const cat = CATEGORIES.find((c) => c.id === toCategoryId(m.specialty || m.category));
                 return (
                   <li key={m._id}>
                     <Link to={`/craftsmen/${m._id}`} className="hm-maker">

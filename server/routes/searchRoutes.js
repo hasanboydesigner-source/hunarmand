@@ -1,178 +1,90 @@
 import express from 'express';
 import multer from 'multer';
-import { GoogleGenAI } from '@google/genai';
-import Groq from 'groq-sdk';
 import Product from '../models/Product.js';
-import dotenv from 'dotenv';
 import { rateLimit } from '../middleware/rateLimit.js';
-dotenv.config();
+import { generate } from '../config/ai.js';
 
 const router = express.Router();
 
-const rateLimiter = rateLimit({ windowMs: 60_000, max: 5, message: "Siz juda ko'p qidiruv qildingiz. Iltimos 1 daqiqa kuting." });
+const rateLimiter = rateLimit({ windowMs: 60_000, max: 8, message: "Juda ko'p qidiruv qildingiz. Bir daqiqadan keyin qayta urinib ko'ring." });
 
-const storage = multer.memoryStorage();
-const upload = multer({ storage: storage, limits: { fileSize: 6 * 1024 * 1024 } });
+const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 6 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, ALLOWED.includes(file.mimetype)),
+});
 
-// Helper: try to get AI response from Groq or Gemini
-async function callAI({ systemPrompt, userMessage, imageBase64, imageMimeType }) {
-  let responseText = null;
-
-  // =============================================
-  // 1) TRY GROQ (Free, fast, no billing)
-  // Note: Groq doesn't support image inputs yet, skip for visual search
-  // =============================================
-  if (process.env.GROQ_API_KEY && !imageBase64) {
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    const groqModels = [
-      'llama-3.1-8b-instant',
-      'llama3-8b-8192',
-      'mixtral-8x7b-32768',
-      'gemma2-9b-it',
-    ];
-
-    for (const modelName of groqModels) {
-      try {
-        console.log(`[AI] Groq sinab ko'rilmoqda: ${modelName}...`);
-        const completion = await groq.chat.completions.create({
-          model: modelName,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userMessage }
-          ],
-          temperature: 0.1,
-          max_tokens: 512,
-        });
-        const text = completion.choices?.[0]?.message?.content;
-        if (text) {
-          responseText = text;
-          console.log(`[AI] Groq muvaffaqiyatli: ${modelName}`);
-          break;
-        }
-      } catch (err) {
-        console.warn(`[AI] Groq xatolik ${modelName}:`, err.message);
-      }
-    }
-  }
-
-  // =============================================
-  // 2) FALLBACK TO GEMINI (supports images)
-  // =============================================
-  if (!responseText && process.env.GEMINI_API_KEY) {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const geminiModels = [
-      'gemini-2.5-flash-preview-05-20',
-      'gemini-2.5-pro-preview-05-06',
-      'gemini-2.0-flash',
-      'gemini-2.0-flash-lite',
-      'gemini-1.5-flash',
-      'gemini-1.5-pro',
-    ];
-
-    for (const modelName of geminiModels) {
-      try {
-        console.log(`[AI] Gemini sinab ko'rilmoqda: ${modelName}...`);
-
-        const parts = [];
-        if (userMessage) parts.push({ text: userMessage });
-        if (imageBase64 && imageMimeType) {
-          parts.push({ inlineData: { data: imageBase64, mimeType: imageMimeType } });
-        }
-
-        const response = await ai.models.generateContent({
-          model: modelName,
-          contents: [{ role: 'user', parts }],
-          config: { systemInstruction: systemPrompt, temperature: 0.1 }
-        });
-
-        if (response && response.text) {
-          responseText = response.text;
-          console.log(`[AI] Gemini muvaffaqiyatli: ${modelName}`);
-          break;
-        }
-      } catch (err) {
-        console.warn(`[AI] Gemini xatolik ${modelName}:`, err.message);
-        if (err.status === 401 || err.status === 403) break;
-      }
-    }
-  }
-
-  return responseText;
-}
+const strip = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 // @route   POST /api/search/visual
-router.post('/visual', rateLimiter, upload.single('image'), async (req, res) => {
+// Returns { results: Product[], description: string }.
+router.post('/visual', rateLimiter, (req, res, next) => {
+  upload.single('image')(req, res, (err) => {
+    if (err?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ message: "Rasm 6 MB dan katta bo'lmasin." });
+    if (err) return next(err);
+    next();
+  });
+}, async (req, res) => {
+  if (!req.file?.buffer?.length) {
+    return res.status(400).json({ message: 'JPG, PNG yoki WEBP formatidagi rasm yuklang.' });
+  }
+
   try {
-    if (!req.file) {
-      return res.status(400).json({ message: "Iltimos, rasm yuklang." });
-    }
+    const products = await Product.find({ status: { $ne: 'rejected' } })
+      .select('_id title category material description')
+      .limit(300)
+      .lean();
 
-    const base64Image = req.file.buffer.toString('base64');
-    const mimeType = req.file.mimetype;
-    const products = await Product.find({}).select('_id title category price image');
+    if (products.length === 0) return res.json({ results: [], description: '' });
 
-    const productListText = products.map(p =>
-      `- ID: ${p._id}, Nomi: "${p.title}", Kategoriya: ${p.category}`
+    const catalogue = products.map((p) =>
+      `${p._id} | ${p.title} | ${p.category || ''} | ${p.material || ''} | ${strip(p.description).slice(0, 80)}`
     ).join('\n');
 
-    const systemPrompt = `Siz vizual qidiruv AI'sisiz.
-Sizga bitta rasm va mahsulotlar ro'yxati beriladi.
-Rasmdagi ob'yektga eng o'xshash 3 ta mahsulotni topib, faqat ularning ID larini JSON array formatida qaytaring.
-Boshqa hech qanday matn qo'shmang. Agar topilmasa, bo'sh array [] qaytaring.
+    const system = `Sen hunarmandchilik do'konining vizual qidiruv yordamchisisan.
+Foydalanuvchi rasm yuboradi. Rasmdagi buyumni aniqla va katalogdan unga eng o'xshash mahsulotlarni tanla.
+O'xshashlik mezonlari: buyum turi, material, shakl, naqsh va rang.
+Agar katalogda rostdan o'xshash narsa bo'lmasa, ids bo'sh qolsin — tasodifiy mahsulot qo'shma.
 
-Mahsulotlar:
-${productListText}
+Katalog (id | nomi | kategoriya | material | ta'rif):
+${catalogue}
 
-Javob formati: ["id1", "id2", "id3"]`;
+Faqat JSON qaytar: {"description": "rasmda nima borligi, o'zbekcha, 1 qisqa gap", "ids": ["eng o'xshash id", "..."]}
+ids ichida ko'pi bilan 6 ta id bo'lsin, eng o'xshashi birinchi.`;
 
-    const userMessage = "Ushbu rasmga eng o'xshash mahsulotlarni topib, faqat ID larini JSON array shaklida qaytar.";
-
-    const responseText = await callAI({
-      systemPrompt,
-      userMessage,
-      imageBase64: base64Image,
-      imageMimeType: mimeType
+    const result = await generate({
+      system,
+      messages: [{ role: 'user', text: "Shu rasmga o'xshash mahsulotlarni top." }],
+      image: { base64: req.file.buffer.toString('base64'), mimeType: req.file.mimetype },
+      temperature: 0.1,
+      json: true,
     });
 
-    if (!responseText) {
-      console.warn('[Visual Search] Barcha AI xizmatlari xato berdi. Fallback ishlatilmoqda.');
-      const fallback = await Product.find({}).populate('craftsman', 'name region shopName').limit(3);
-      return res.json(fallback);
+    if (!result) {
+      return res.status(503).json({ message: "Rasm bo'yicha qidiruv hozir ishlamayapti. Birozdan keyin urinib ko'ring yoki so'z bilan qidiring." });
     }
 
-    // Parse response
-    let matchedIds = [];
-    const jsonStr = responseText.trim().replace(/```json/g, '').replace(/```/g, '').trim();
-
+    let parsed = {};
     try {
-      matchedIds = JSON.parse(jsonStr);
-    } catch (e) {
-      const matches = responseText.match(/[0-9a-fA-F]{24}/g);
-      if (matches) matchedIds = [...new Set(matches)];
+      parsed = JSON.parse(result.text.replace(/```(json)?/g, '').trim());
+    } catch {
+      parsed = { ids: result.text.match(/[0-9a-fA-F]{24}/g) || [] };
     }
 
-    if (!Array.isArray(matchedIds)) matchedIds = [];
-    const validIds = matchedIds.filter(id => typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id));
+    const known = new Set(products.map((p) => String(p._id)));
+    const ids = [...new Set((Array.isArray(parsed.ids) ? parsed.ids : []).map(String))].filter((id) => known.has(id)).slice(0, 6);
 
-    if (validIds.length === 0) {
-      const fallback = await Product.find({}).populate('craftsman', 'name region shopName').limit(3);
-      return res.json(fallback);
-    }
+    const found = ids.length
+      ? await Product.find({ _id: { $in: ids } }).populate('craftsman', 'name region shopName').lean()
+      : [];
+    // Keep the model's ranking.
+    found.sort((a, b) => ids.indexOf(String(a._id)) - ids.indexOf(String(b._id)));
 
-    const matched = await Product.find({ _id: { $in: validIds } })
-      .populate('craftsman', 'name region shopName')
-      .limit(3);
-
-    res.json(matched);
-
+    res.json({ results: found, description: typeof parsed.description === 'string' ? parsed.description.slice(0, 200) : '' });
   } catch (error) {
-    console.error('[Visual Search] Xatosi:', error);
-    try {
-      const fallback = await Product.find({}).populate('craftsman', 'name region shopName').limit(3);
-      res.json(fallback);
-    } catch (dbErr) {
-      res.status(500).json({ message: 'Serverda xatolik yuz berdi.' });
-    }
+    console.error('[Visual Search]', error);
+    res.status(500).json({ message: "Qidiruvda xatolik yuz berdi. Qayta urinib ko'ring." });
   }
 });
 

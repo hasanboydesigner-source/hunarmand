@@ -81,18 +81,6 @@
   line-height: 1;
 }
 
-.craftsman-bio-excerpt {
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-bottom: 16px;
-  line-height: 1.6;
-  min-height: 42px;
-}
-@media (max-width: 1024px) {
-  .craftsmen-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-  }
-}
 @media (max-width: 768px) {
   .clp-header {
     padding: 40px 0;
@@ -113,8 +101,192 @@
     min-width: 0;
   }
 }
+
+/* ─── Result count ──────────────────────────────────────────── */
+.clp-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: -16px 0 20px;
+}
+
+/* ─── Grid ──────────────────────────────────────────────────── */
+.craftsmen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+@media (min-width: 1200px) {
+  .craftsmen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ─── Card ──────────────────────────────────────────────────── */
+.craftsman-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.craftsman-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--brand-200);
+}
+.craftsman-card:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 3px;
+}
+
+.craftsman-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-tertiary);
+}
+.craftsman-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s var(--ease);
+}
+.craftsman-card:hover .craftsman-cover img { transform: scale(1.05); }
+.craftsman-cover-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 45%, rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+.verified-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+.craftsman-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0 18px 18px;
+}
+.craftsman-avatar-wrap {
+  margin-top: -32px;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+.craftsman-avatar {
+  border: 3px solid var(--bg-primary);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.craftsman-body h3 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.craftsman-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.craftsman-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.craftsman-specialty { align-self: flex-start; margin-bottom: 10px; }
+
+.craftsman-bio-excerpt {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0 0 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.6em * 2);
+}
+
+.craftsman-stats-row {
+  display: flex;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+}
+.cs-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+.cs-stat:not(:last-child) { border-right: 1px solid var(--border-light); }
+.cs-stat strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.cs-stat span {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding: 0 4px;
+}
+
+/* ─── Loading skeleton ─────────────────────────────────────── */
+.craftsman-card--skeleton { pointer-events: none; }
+.craftsman-card--skeleton .craftsman-cover,
+.sk-line {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%);
+  background-size: 200% 100%;
+  animation: clp-shimmer 1.4s ease-in-out infinite;
+}
+.craftsman-card--skeleton .craftsman-body { padding-top: 18px; gap: 10px; }
+.sk-line { display: block; height: 12px; border-radius: var(--radius-sm); }
+.sk-line--title { height: 18px; width: 65%; }
+.sk-line--short { width: 40%; }
+@keyframes clp-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
 @media (max-width: 540px) {
-  .craftsmen-grid {
-    grid-template-columns: 1fr !important;
-  }
+  .craftsmen-grid { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .craftsman-card, .craftsman-cover img { transition: none; }
+  .craftsman-card:hover { transform: none; }
+  .craftsman-card--skeleton .craftsman-cover, .sk-line { animation: none; }
 }

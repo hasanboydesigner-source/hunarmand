@@ -28,9 +28,9 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    135deg,
-    rgba(17, 24, 39, 0.85) 0%,
-    rgba(120, 60, 27, 0.7) 100%
+    160deg,
+    rgba(22, 33, 62, 0.92) 0%,
+    rgba(22, 58, 122, 0.78) 100%
   );
 }
 .auth-visual-content {
@@ -107,7 +107,7 @@
   font-size: 14px;
 }
 .auth-feature-item svg {
-  color: var(--brand-300);
+  color: var(--zar-soft);
   flex-shrink: 0;
 }
 
@@ -146,7 +146,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-.auth-form h2 {
+.auth-form .auth-title {
   font-family: var(--font-body);
   font-size: 22px;
   margin-bottom: 6px;
@@ -514,3 +514,54 @@
     min-width: unset;
   }
 }
+
+/* ─── Form states ─────────────────────────────────────────── */
+@media (min-width: 1025px) {
+  .auth-layout { min-height: calc(100vh - var(--header-height, 72px)); }
+}
+.auth-features { list-style: none; padding: 0; margin: 0; }
+.auth-visual-content { max-width: 480px; }
+.auth-visual-content h2 { font-family: var(--font-display); line-height: 1.2; }
+
+.input-with-toggle { padding-right: 42px !important; }
+.input-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  right: 6px;
+  border-radius: var(--radius-sm);
+}
+.input-toggle:focus-visible,
+.auth-tab:focus-visible,
+.role-btn:focus-visible,
+.auth-switch button:focus-visible {
+  outline: 2px solid var(--lojuvard);
+  outline-offset: 2px;
+}
+
+.form-group.has-error .form-input {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error-light) 35%, var(--bg-primary));
+}
+.form-group.has-error .input-icon { color: var(--error); }
+.field-error {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--error);
+}
+.auth-alert {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--error) 30%, transparent);
+  background: var(--error-light);
+  color: var(--error);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.role-btn { background: var(--bg-primary); text-align: center; }
+.role-btn:hover:not(.active) { border-color: var(--brand-300); }
+.role-btn.active .role-icon { color: var(--lojuvard); }
+.auth-submit[disabled] { opacity: 0.75; cursor: progress; }
+

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState, useMemo, useEffect } from 'react';
-import { MOCK_CRAFTSMEN, CATEGORIES, REGIONS, API_URL } from '../data/constants';
+import { MOCK_CRAFTSMEN, CATEGORIES, REGIONS, API_URL, toCategoryId, findCategory } from '../data/constants';
 import { Search, MapPin, Star, ShieldCheck, Users } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
 import axios from 'axios';
@@ -13,6 +13,7 @@ export default function CraftsmenList() {
   const [region, setRegion] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [craftsmen, setCraftsmen] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,6 +79,8 @@ export default function CraftsmenList() {
       } catch (err) {
         console.error("API error:", err);
         setCraftsmen(MOCK_CRAFTSMEN);
+      } finally {
+        setLoading(false);
       }
     };
     fetchData();
@@ -85,10 +88,11 @@ export default function CraftsmenList() {
 
   const filtered = useMemo(() => {
     return craftsmen.filter((c) => {
-      const matchQ = c.name.toLowerCase().includes(q.toLowerCase()) || 
-                     (c.bio || '').toLowerCase().includes(q.toLowerCase());
+      const needle = q.trim().toLowerCase();
+      const matchQ = !needle ||
+        [c.name, c.shopName, c.bio].some((v) => (v || '').toLowerCase().includes(needle));
       const matchRegion = region ? c.region === region : true;
-      const matchSpec = specialty ? c.specialty === specialty : true;
+      const matchSpec = specialty ? toCategoryId(c.specialty || c.category) === specialty : true;
       return matchQ && matchRegion && matchSpec;
     });
   }, [q, region, specialty, craftsmen]);
@@ -129,7 +133,24 @@ export default function CraftsmenList() {
         </div>
 
         {/* List of Craftsmen */}
-        {filtered.length === 0 ? (
+        {!loading && craftsmen.length > 0 && (
+          <p className="clp-count">{t('craftsmen_page.count', { count: filtered.length })}</p>
+        )}
+
+        {loading ? (
+          <div className="craftsmen-grid" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="craftsman-card craftsman-card--skeleton">
+                <div className="craftsman-cover" />
+                <div className="craftsman-body">
+                  <span className="sk-line sk-line--title" />
+                  <span className="sk-line" />
+                  <span className="sk-line sk-line--short" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="no-results" style={{ padding: '80px 20px', textAlign: 'center' }}>
             <div className="no-results-icon-wrap" style={{
               width: '80px',
@@ -154,26 +175,26 @@ export default function CraftsmenList() {
             {filtered.map((c) => (
               <Link key={c._id || c.id} to={`/craftsmen/${c.slug || c._id || c.id}`} className="craftsman-card">
                 <div className="craftsman-cover">
-                  <img src={c.coverImage || 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&q=80'} alt={c.name} />
+                  <img src={c.coverImage || 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&q=80'} alt={c.shopName || c.name} loading="lazy" />
                   <div className="craftsman-cover-overlay" />
                   {c.isVerified && <span className="verified-badge"><ShieldCheck size={12}/> {t('craftsmen_page.verified')}</span>}
                 </div>
                 <div className="craftsman-body">
                   <div className="craftsman-avatar-wrap">
                     <div className="avatar avatar-lg craftsman-avatar">
-                      {(c.shopName || c.name).split(' ').map(n=>n[0]).join('').substring(0,2)}
+                      {(c.shopName || c.name || '?').split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                     </div>
                   </div>
                   <h3>{c.shopName || c.name}</h3>
                   <div className="craftsman-meta">
-                    <span><MapPin size={12} /> {c.region}</span>
+                    {c.region && <span><MapPin size={12} /> {c.region}</span>}
                     <span><Star size={12} fill="var(--zar)" color="var(--zar)" /> {Number(c.rating || 0).toFixed(1)} ({c.reviewCount} {t('craftsmen_page.reviews')})</span>
                   </div>
                   <div className="craftsman-specialty">
-                    <CategoryIcon name={CATEGORIES.find(cat => cat.id === (c.specialty || c.category))?.icon} size={14} />
-                    {t(`categories_data.${c.specialty || c.category}.label`, { defaultValue: CATEGORIES.find(cat => cat.id === (c.specialty || c.category))?.label || c.specialty || 'Hunarmand' })}
+                    <CategoryIcon name={findCategory(c.specialty || c.category)?.icon} size={14} />
+                    {t(`categories_data.${toCategoryId(c.specialty || c.category)}.label`, { defaultValue: findCategory(c.specialty || c.category)?.label || c.specialty || 'Hunarmand' })}
                   </div>
-                  <p className="craftsman-bio-excerpt">{(c.bio || t('craftsmen_page.default_bio')).slice(0, 100)}...</p>
+                  <p className="craftsman-bio-excerpt">{c.bio || t('craftsmen_page.default_bio')}</p>
                   <div className="craftsman-stats-row">
                     <div className="cs-stat"><strong>{c.totalProducts || 0}</strong><span>{t('craftsmen_page.stat_products')}</span></div>
                     <div className="cs-stat"><strong>{(c.totalSales || 0).toLocaleString()}</strong><span>{t('craftsmen_page.stat_sales')}</span></div>

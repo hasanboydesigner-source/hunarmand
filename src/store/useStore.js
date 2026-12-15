@@ -29,7 +29,9 @@ export const useCartStore = create(
     (set, get) => ({
       items: [],
       addItem: (product, quantity = 1, variant = null) => {
-        const key = variant ? `${product.id}-${variant}` : product.id;
+        // API products carry _id, older mock data carries id; key on whichever exists.
+        const pid = product._id || product.id;
+        const key = variant ? `${pid}-${variant}` : pid;
         const existing = get().items.find((i) => i.key === key);
         const stockLimit = product.inStock !== undefined ? product.inStock : Infinity;
 
@@ -46,7 +48,7 @@ export const useCartStore = create(
         } else {
           const initialQty = quantity > stockLimit ? stockLimit : quantity;
           if (initialQty > 0) {
-            set((s) => ({ items: [...s.items, { ...product, key, quantity: initialQty, variant }] }));
+            set((s) => ({ items: [...s.items, { ...product, id: pid, key, quantity: initialQty, variant }] }));
           }
         }
       },
@@ -62,14 +64,12 @@ export const useCartStore = create(
         }) }));
       },
       clearCart: () => set({ items: [] }),
-      get total() {
-        return get().items.reduce((s, i) => s + i.price * i.quantity, 0);
-      },
-      get count() {
-        return get().items.reduce((s, i) => s + i.quantity, 0);
-      },
     }),
-    { name: 'hunarmand-cart' }
+    {
+      name: 'hunarmand-cart',
+      // Persist the lines only; totals are derived where they are shown.
+      partialize: (s) => ({ items: s.items }),
+    }
   )
 );
 
