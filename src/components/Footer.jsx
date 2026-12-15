@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useRef } from 'react';
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { FaInstagram, FaTelegram } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
 import { CATEGORIES } from '../data/constants';
 import BrandMark from './BrandMark';
+import { useScrollScene } from '../motion/scroll';
+import { weaveIn } from '../motion/weave';
 import './Footer.css';
 
 export default function Footer() {
@@ -11,9 +14,15 @@ export default function Footer() {
   const year = new Date().getFullYear();
   const label = (c) => (i18n.language === 'ru' ? c.labelRu : c.label);
 
+  // The footer seam is woven in once, when it first comes into view.
+  const bandRef = useRef(null);
+  useScrollScene(() => {
+    weaveIn(bandRef.current, { scrollTrigger: { trigger: bandRef.current, start: 'top bottom-=24', once: true } });
+  });
+
   return (
     <footer className="site-footer">
-      <div className="abr-band" />
+      <div className="abr-band" ref={bandRef} />
       <div className="container footer-main">
         <div className="footer-brand">
           <Link to="/" className="footer-logo" aria-label="E-Hunarmand">

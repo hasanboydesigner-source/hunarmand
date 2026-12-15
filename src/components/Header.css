@@ -207,5 +207,4 @@
 }
 @media (max-width: 768px) {
   .hide-on-mobile { display: none !important; }
-  .hm-hero-art { max-width: 360px; }
 }

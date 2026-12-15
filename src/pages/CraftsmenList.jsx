@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useState, useMemo, useEffect } from 'react';
 import { MOCK_CRAFTSMEN, CATEGORIES, REGIONS, API_URL, toCategoryId, findCategory } from '../data/constants';
-import { Search, MapPin, Star, ShieldCheck, Users } from 'lucide-react';
+import { Search, MapPin, Star, BadgeCheck } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon';
+import PageHead from '../components/PageHead';
+import { craftGlaze } from '../data/craft';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import './CraftsmenList.css';
@@ -70,6 +72,8 @@ export default function CraftsmenList() {
               yearsExp: c.yearsExp || 0,
               responseTime: c.responseTime || null,
               totalProducts: totalProducts,
+              // A few of their own pieces stand for the workshop
+              works: theirProducts.map((p) => p.image).filter(Boolean).slice(0, 3),
             };
           });
           setCraftsmen(enriched);
@@ -97,113 +101,81 @@ export default function CraftsmenList() {
     });
   }, [q, region, specialty, craftsmen]);
 
+  const craftOf = (c) => toCategoryId(c.specialty || c.category);
+  const craftName = (c) => t(`categories_data.${craftOf(c)}.label`, { defaultValue: findCategory(c.specialty || c.category)?.label || '' });
+
   return (
-    <div className="craftsmen-list-page page-with-header pattern-bg-craftsmen">
-      {/* Hero Header */}
-      <div className="clp-header">
-        <div className="container">
-          <span className="eyebrow">{t('craftsmen_page.eyebrow')}</span>
-          <h1>{t('craftsmen_page.title')}</h1>
-          <p>{t('craftsmen_page.subtitle')}</p>
-        </div>
-      </div>
+    <div className="craftsmen-list-page page-with-header">
+      <PageHead title={t('craftsmen_page.title')} lead={t('craftsmen_page.subtitle')} />
 
       <div className="container clp-layout">
-        {/* Filters */}
-        <div className="clp-toolbar">
-          <div className="search-box">
-            <Search size={18} />
-            <input 
-              type="text" 
-              placeholder={t('craftsmen_page.search_placeholder')} 
-              value={q} 
-              onChange={(e) => setQ(e.target.value)} 
-            />
-          </div>
-          <div className="filters-row">
-            <select className="form-input form-select" value={region} onChange={(e) => setRegion(e.target.value)}>
-              <option value="">{t('craftsmen_page.all_regions')}</option>
-              {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <select className="form-input form-select" value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
-              <option value="">{t('craftsmen_page.all_specialties')}</option>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`categories_data.${c.id}.label`, { defaultValue: c.label })}</option>)}
-            </select>
-          </div>
+        <div className="clp-toolbar" role="search">
+          <label className="clp-search">
+            <Search size={17} aria-hidden="true" />
+            <span className="visually-hidden">{t('craftsmen_page.search_placeholder')}</span>
+            <input type="search" placeholder={t('craftsmen_page.search_placeholder')} value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <select className="form-input form-select" aria-label={t('craftsmen_page.all_regions')} value={region} onChange={(e) => setRegion(e.target.value)}>
+            <option value="">{t('craftsmen_page.all_regions')}</option>
+            {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+          <select className="form-input form-select" aria-label={t('craftsmen_page.all_specialties')} value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
+            <option value="">{t('craftsmen_page.all_specialties')}</option>
+            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{t(`categories_data.${c.id}.label`, { defaultValue: c.label })}</option>)}
+          </select>
+          {!loading && <p className="clp-count" aria-live="polite">{t('craftsmen_page.count', { count: filtered.length })}</p>}
         </div>
 
-        {/* List of Craftsmen */}
-        {!loading && craftsmen.length > 0 && (
-          <p className="clp-count">{t('craftsmen_page.count', { count: filtered.length })}</p>
-        )}
-
         {loading ? (
-          <div className="craftsmen-grid" aria-busy="true">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="craftsman-card craftsman-card--skeleton">
-                <div className="craftsman-cover" />
-                <div className="craftsman-body">
-                  <span className="sk-line sk-line--title" />
-                  <span className="sk-line" />
-                  <span className="sk-line sk-line--short" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <ul className="maker-grid" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, i) => <li key={i} className="maker maker--skeleton"><span className="maker-works" /><span className="sk-line sk-line--title" /><span className="sk-line" /></li>)}
+          </ul>
         ) : filtered.length === 0 ? (
-          <div className="no-results" style={{ padding: '80px 20px', textAlign: 'center' }}>
-            <div className="no-results-icon-wrap" style={{
-              width: '80px',
-              height: '80px',
-              background: 'var(--brand-50, #fdf6ee)',
-              color: 'var(--brand-500, var(--brand-500))',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 24px',
-              boxShadow: '0 8px 24px rgba(212, 130, 42, 0.08)',
-              border: '1px solid rgba(212, 130, 42, 0.15)'
-            }}>
-              <Users size={36} strokeWidth={1.5} />
-            </div>
-            <h3 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>{t('craftsmen_page.no_results')}</h3>
-            <p style={{ color: 'var(--text-muted)', margin: 0 }}>{t('craftsmen_page.no_results_desc')}</p>
+          <div className="clp-empty">
+            <h2>{t('craftsmen_page.no_results')}</h2>
+            <p>{t('craftsmen_page.no_results_desc')}</p>
+            {(q || region || specialty) && (
+              <button type="button" className="btn btn-outline" onClick={() => { setQ(''); setRegion(''); setSpecialty(''); }}>
+                {t('products_page.clear_filters')}
+              </button>
+            )}
           </div>
         ) : (
-          <div className="craftsmen-grid">
-            {filtered.map((c) => (
-              <Link key={c._id || c.id} to={`/craftsmen/${c.slug || c._id || c.id}`} className="craftsman-card">
-                <div className="craftsman-cover">
-                  <img src={c.coverImage || 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&q=80'} alt={c.shopName || c.name} loading="lazy" />
-                  <div className="craftsman-cover-overlay" />
-                  {c.isVerified && <span className="verified-badge"><ShieldCheck size={12}/> {t('craftsmen_page.verified')}</span>}
-                </div>
-                <div className="craftsman-body">
-                  <div className="craftsman-avatar-wrap">
-                    <div className="avatar avatar-lg craftsman-avatar">
-                      {(c.shopName || c.name || '?').split(' ').filter(Boolean).map(n => n[0]).join('').substring(0, 2).toUpperCase()}
-                    </div>
-                  </div>
-                  <h3>{c.shopName || c.name}</h3>
-                  <div className="craftsman-meta">
-                    {c.region && <span><MapPin size={12} /> {c.region}</span>}
-                    <span><Star size={12} fill="var(--zar)" color="var(--zar)" /> {Number(c.rating || 0).toFixed(1)} ({c.reviewCount} {t('craftsmen_page.reviews')})</span>
-                  </div>
-                  <div className="craftsman-specialty">
-                    <CategoryIcon name={findCategory(c.specialty || c.category)?.icon} size={14} />
-                    {t(`categories_data.${toCategoryId(c.specialty || c.category)}.label`, { defaultValue: findCategory(c.specialty || c.category)?.label || c.specialty || 'Hunarmand' })}
-                  </div>
-                  <p className="craftsman-bio-excerpt">{c.bio || t('craftsmen_page.default_bio')}</p>
-                  <div className="craftsman-stats-row">
-                    <div className="cs-stat"><strong>{c.totalProducts || 0}</strong><span>{t('craftsmen_page.stat_products')}</span></div>
-                    <div className="cs-stat"><strong>{(c.totalSales || 0).toLocaleString()}</strong><span>{t('craftsmen_page.stat_sales')}</span></div>
-                    <div className="cs-stat"><strong>{c.yearsExp || 0}</strong><span>{t('craftsmen_page.stat_experience')}</span></div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <ul className="maker-grid">
+            {filtered.map((c) => {
+              // Only the maker's own pieces; a stock photo would misrepresent the workshop
+              const works = c.works || [];
+              const facts = [
+                c.totalProducts > 0 && t('home2.items_count', { count: c.totalProducts }),
+                c.totalSales > 0 && t('craftsmen_page.sold_count', { count: c.totalSales, defaultValue: `${c.totalSales} ta sotilgan` }),
+                c.yearsExp > 0 && t('craftsmen_page.years_count', { count: c.yearsExp, defaultValue: `${c.yearsExp} yil tajriba` }),
+              ].filter(Boolean);
+              return (
+                <li key={c._id || c.id} style={{ '--glaze': craftGlaze(c.specialty || c.category) }}>
+                  <Link to={`/craftsmen/${c.slug || c._id || c.id}`} className="maker">
+                    <span className={`maker-works maker-works--${Math.max(1, Math.min(works.length, 3))}`}>
+                      {works.length
+                        ? works.slice(0, 3).map((src, i) => <img key={i} src={src} alt="" loading="lazy" />)
+                        : <span className="maker-works-empty"><CategoryIcon name={findCategory(c.specialty || c.category)?.icon || 'GiChisel'} size={34} /></span>}
+                    </span>
+                    <span className="maker-name">
+                      {c.shopName || c.name}
+                      {c.isVerified && <BadgeCheck size={17} className="maker-verified" aria-label={t('craftsmen_page.verified')} />}
+                    </span>
+                    <span className="maker-where">
+                      {craftName(c) && <span className="maker-craft"><CategoryIcon name={findCategory(c.specialty || c.category)?.icon} size={14} /> {craftName(c)}</span>}
+                      {c.region && <span><MapPin size={13} aria-hidden="true" /> {c.region}</span>}
+                      {c.reviewCount > 0 && <span><Star size={13} fill="currentColor" aria-hidden="true" className="maker-star" /> {Number(c.rating).toFixed(1)}</span>}
+                    </span>
+                    {c.bio && <span className="maker-bio">{c.bio}</span>}
+                    {facts.length > 0 && (
+                      <span className="maker-facts">{facts.map((f) => <span key={f}>{f}</span>)}</span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </div>

@@ -1,190 +1,65 @@
-/* ─── Categories Page ────────────────────────────────────── */
-.categories-page {
-  background: var(--bg-secondary);
-  min-height: 100vh;
-}
-
-.cat-hero {
-  background: linear-gradient(
-    135deg,
-    var(--brand-900) 0%,
-    var(--brand-700) 100%
-  );
-  padding: 72px 0 56px;
-  text-align: center;
-  color: #fff;
-}
-.cat-hero h1 {
-  font-size: clamp(28px, 5vw, 48px);
-  margin: 8px 0 12px;
-  color: #fff;
-}
-.cat-hero p {
-  font-size: 16px;
-  color: rgba(255, 255, 255, 0.78);
-  max-width: 540px;
-  margin: 0 auto;
-}
-
-/* Stats bar */
-.cat-stats-bar {
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-light);
-  padding: 18px 0;
-}
-.cat-stats-inner {
-  display: flex;
-  justify-content: center;
-  gap: 48px;
-  flex-wrap: wrap;
-}
-.cat-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.cat-stat strong {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--brand-500);
-}
-.cat-stat span {
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-/* Grid */
-/* Grid */
-.cat-grid-wrap {
-  padding: 48px 15px 80px;
-}
-.cat-grid {
+/* Craft index: two columns of rows; each row an arched photograph, the
+   craft in its glaze colour, where it is made, and what is for sale. */
+.craft-index {
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(32px, 5vw, 72px);
+  padding: clamp(32px, 4vw, 56px) 0 clamp(64px, 8vw, 104px);
 }
 
-/* Card */
-.cat-card {
-  background: var(--bg-primary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+.craft-row {
+  display: grid;
+  grid-template-columns: clamp(96px, 11vw, 140px) 1fr;
+  gap: clamp(16px, 2vw, 28px);
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border-light);
+  color: inherit;
+}
+.craft-index li:nth-child(-n + 2) .craft-row { border-top: 1px solid var(--border-light); }
+
+.craft-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  background: color-mix(in srgb, var(--glaze) 12%, var(--ganch-2));
+  color: var(--glaze);
   overflow: hidden;
-  transition:
-    transform 0.22s,
-    box-shadow 0.22s;
-  display: flex;
-  flex-direction: column;
 }
-.cat-card:hover {
-  box-shadow: 4px 4px 0 var(--border-light);
+.craft-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+@media (hover: hover) {
+  a.craft-row:hover .craft-photo img { transform: scale(1.04); }
+  a.craft-row:hover .craft-name { color: var(--glaze); }
 }
 
-.cat-card-img-wrap {
-  position: relative;
-  height: 160px;
-}
-.cat-card-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.cat-card-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 30%, rgba(0, 0, 0, 0.45));
-}
-.cat-card-icon-wrap {
-  position: absolute;
-  bottom: -18px;
-  left: 18px;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  border: 1.5px solid;
-  display: flex;
+.craft-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.craft-name {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: var(--bg-primary);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
-.cat-card-body {
-  padding: 32px 18px 18px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.cat-card-body h3 {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 6px;
-}
-.cat-card-body > p {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.6;
-  flex: 1;
-  margin-bottom: 14px;
-}
-
-.cat-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.cat-product-count {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-.cat-explore {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.9vw, 26px);
   font-weight: 600;
-  color: var(--brand-500);
+  letter-spacing: -0.02em;
+  color: var(--siyoh);
+  transition: color 0.2s var(--ease);
 }
-.cat-card:hover .cat-explore {
-  color: var(--brand-600);
+.craft-name svg { color: var(--glaze); flex-shrink: 0; }
+.craft-desc { font-size: 15px; line-height: 1.55; color: var(--text-secondary); max-width: 46ch; }
+.craft-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lojuvard);
 }
+.craft-row.is-empty .craft-meta { color: var(--text-muted); font-weight: 500; }
+.craft-row.is-empty .craft-photo img { filter: grayscale(0.6); opacity: 0.75; }
 
-@media (max-width: 1200px) {
-  .cat-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-@media (max-width: 900px) {
-  .cat-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 768px) {
-  .cat-hero {
-    padding: 48px 0 40px;
-  }
-  .cat-stats-inner {
-    gap: 24px;
-  }
-  .cat-stat strong {
-    font-size: 18px;
-  }
-  .cat-grid-wrap {
-    padding: 32px 15px 56px;
-  }
-  .cat-card-img-wrap {
-    height: 140px;
-  }
-}
-@media (max-width: 540px) {
-  .cat-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 860px) {
+  .craft-index { grid-template-columns: 1fr; }
+  .craft-index li:nth-child(2) .craft-row { border-top: none; }
 }

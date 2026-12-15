@@ -1,15 +1,18 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SearchModal from './components/SearchModal';
 import ScrollToTop from './components/ScrollToTop';
 import MobileBottomNav from './components/MobileBottomNav';
 import { useAuthStore } from './store/useStore';
+import { useScrollRefresh } from './motion/useScrollRefresh';
+import { useMicroInteractions } from './motion/micro';
+import { gsap, prefersReducedMotion } from './motion/gsap';
+import { startProgress, doneProgress } from './motion/progress';
+import Toaster from './components/Toaster';
+import TopProgress from './components/TopProgress';
+import Loader from './components/Loader';
 
 // Pages are split into their own chunks; the home page stays in the main bundle for a fast first paint.
 import HomePage from './pages/Home';
@@ -30,6 +33,7 @@ const TermsPage = lazy(() => import('./pages/Terms'));
 const CustomerProfilePage = lazy(() => import('./pages/CustomerProfile'));
 const CertificateVerify = lazy(() => import('./pages/CertificateVerify'));
 const NotFoundPage = lazy(() => import('./pages/NotFound'));
+const CharxLab = lazy(() => import('./pages/lab/CharxLab'));
 const Chatbot = lazy(() => import('./components/Chatbot'));
 const OnboardingTour = lazy(() => import('./components/OnboardingTour'));
 
@@ -52,22 +56,40 @@ function RoleRoute({ children, role, redirect = '/' }) {
   return children;
 }
 
+// Shown while a page's code chunk downloads; also runs the top progress thread.
 function PageFallback() {
-  return <div className="page-fallback" role="status" aria-label="Yuklanmoqda"><span /></div>;
+  useEffect(() => {
+    startProgress();
+    return doneProgress;
+  }, []);
+  return <div className="page-fallback"><Loader showLabel /></div>;
+}
+
+/**
+ * Each new page settles in with one short rise. The first page is skipped (the
+ * home hero has its own entrance), and so are query-only changes like filters.
+ * Props are cleared afterwards so no transform is left to trap fixed children.
+ */
+function RouteStage({ children }) {
+  const ref = useRef(null);
+  const { pathname } = useLocation();
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (prefersReducedMotion() || !ref.current) return;
+    const tween = gsap.fromTo(ref.current, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out', clearProps: 'all' });
+    return () => { tween.kill(); gsap.set(ref.current, { clearProps: 'all' }); };
+  }, [pathname]);
+
+  return <div ref={ref} style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>;
 }
 
 function AppContent() {
   const location = useLocation();
   const isDashboardOrAdmin = location.pathname.startsWith('/admin') || location.pathname.startsWith('/dashboard');
-
-  useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true,
-      easing: 'ease-out-cubic',
-    });
-
-  }, []);
+  useScrollRefresh();
+  useMicroInteractions();
 
   return (
     <div className={`app-container ${!isDashboardOrAdmin ? 'has-bottom-nav' : ''}`} style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -78,7 +100,7 @@ function AppContent() {
       {!isDashboardOrAdmin && <SearchModal />}
       
       {/* Routing */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <RouteStage>
         <Suspense fallback={<PageFallback />}>
         <Routes>
           {/* Public routes */}
@@ -90,6 +112,7 @@ function AppContent() {
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/verify/:id" element={<CertificateVerify />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/lab/charx" element={<CharxLab />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/auth/login" element={<AuthPage />} />
@@ -112,12 +135,13 @@ function AppContent() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </Suspense>
-      </div>
+      </RouteStage>
 
       {!isDashboardOrAdmin && <Footer />}
       {!isDashboardOrAdmin && <Suspense fallback={null}><Chatbot /></Suspense>}
       <MobileBottomNav />
-      <ToastContainer position="top-center" autoClose={3000} newestOnTop limit={3} />
+      <Toaster />
+      <TopProgress />
     </div>
   );
 }

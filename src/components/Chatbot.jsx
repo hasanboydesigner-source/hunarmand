@@ -152,7 +152,7 @@ export default function Chatbot() {
       const { data } = await axios.post(`${API_URL}/chatbot`, {
         messages: [{ role: 'ai', text: greeting }, ...thread].map((m) => ({ role: m.role, text: m.text })),
         language: lang,
-      });
+      }, { silent: true });
       setHistory([...thread, { role: 'ai', text: data.text }]);
     } catch {
       setFailed(true);

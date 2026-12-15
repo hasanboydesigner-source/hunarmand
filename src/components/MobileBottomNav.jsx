@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Home, LayoutGrid, Heart, ShoppingBag, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore, useCartStore, useWishlistStore } from '../store/useStore';
+import { useBump } from '../motion/micro';
 import './MobileBottomNav.css';
 
 export default function MobileBottomNav() {
@@ -10,6 +11,7 @@ export default function MobileBottomNav() {
   const cartCount = useCartStore((s) => s.items.reduce((a, i) => a + (i.quantity || 1), 0));
   const wishCount = useWishlistStore((s) => s.items.length);
   const { pathname } = useLocation();
+  const bumps = { '/wishlist': useBump(wishCount), '/cart': useBump(cartCount) };
 
   if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin')) return null;
 
@@ -31,7 +33,7 @@ export default function MobileBottomNav() {
         <NavLink key={label} to={to} end={end} className={({ isActive }) => `mbn-item ${isActive ? 'active' : ''}`}>
           <span className="mbn-icon">
             <Icon size={22} strokeWidth={1.8} />
-            {badge > 0 && <span className="mbn-badge">{badge > 99 ? '99+' : badge}</span>}
+            {badge > 0 && <span ref={bumps[to]} className="mbn-badge">{badge > 99 ? '99+' : badge}</span>}
           </span>
           <span className="mbn-label">{label}</span>
         </NavLink>

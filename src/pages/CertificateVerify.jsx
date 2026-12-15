@@ -4,6 +4,7 @@ import axios from 'axios';
 import { API_URL } from '../data/constants';
 import { ShieldCheck, MapPin, Calendar, User, Info, ArrowLeft, Download } from 'lucide-react';
 
+import Loader from '../components/Loader';
 import './CertificateVerify.css';
 
 export default function CertificateVerify() {
@@ -30,9 +31,7 @@ export default function CertificateVerify() {
   if (loading) {
     return (
       <div className="cert-verify-page loading">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
+        <Loader showLabel label="Sertifikat tekshirilmoqda" />
       </div>
     );
   }

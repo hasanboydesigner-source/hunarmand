@@ -9,7 +9,9 @@ import ProductCard from '../components/ProductCard';
 import ProductFilters from '../components/ProductFilters';
 import { priceBands } from '../data/priceBands';
 import Modal from '../components/Modal';
+import PageHead from '../components/PageHead';
 import { ProductCardSkeleton } from '../components/Skeletons';
+import { useFlipLayout } from '../motion/useFlipLayout';
 import './Products.css';
 
 const fmtShort = (n) => (n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)} mln` : `${Math.round(n / 1000)} ming`);
@@ -20,7 +22,7 @@ export default function ProductsPage() {
   const [view, setView] = useState('grid');
   const [sheetOpen, setSheetOpen] = useState(false);
   const resultsRef = useRef(null);
-  const captureLayout = () => {};
+  const captureLayout = useFlipLayout(resultsRef, '.product-card');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
@@ -139,13 +141,11 @@ export default function ProductsPage() {
   const changeView = (v) => { if (v !== view) { captureLayout(); setView(v); } };
 
   return (
-    <div className="products-page page-with-header pattern-bg-products">
-      <div className="products-page-header">
-        <div className="container pph-inner">
-          <div>
-            <h1>{catObj ? t(`categories_data.${catObj.id}.label`, { defaultValue: catObj.label }) : t('products_page.title')}</h1>
-            <p aria-live="polite">{isLoading ? ' ' : t('products_page.results_count', { count: filtered.length })}</p>
-          </div>
+    <div className="products-page page-with-header">
+      <PageHead
+        title={catObj ? t(`categories_data.${catObj.id}.label`, { defaultValue: catObj.label }) : t('products_page.title')}
+        lead={<span aria-live="polite">{isLoading ? '\u00a0' : t('products_page.results_count', { count: filtered.length })}</span>}
+        aside={(
           <label className="pph-search">
             <Search size={16} aria-hidden="true" />
             <span className="sr-only">{t('nav.search')}</span>
@@ -158,8 +158,8 @@ export default function ProductsPage() {
               onKeyDown={(e) => { if (e.key === 'Enter') update({ q: qInput.trim() }); }}
             />
           </label>
-        </div>
-      </div>
+        )}
+      />
 
       <div className="container products-layout">
         <aside className="filters-sidebar" aria-label={t('products_page.filters', { defaultValue: 'Filtrlar' })}>

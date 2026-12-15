@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { toast } from 'react-toastify';
+import { toast } from '../motion/toast';
 import { API_URL } from '../data/constants';
 
 const errorText = (err, fallback) => err.response?.data?.message || fallback;

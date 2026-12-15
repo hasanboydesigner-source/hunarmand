@@ -1,0 +1,69 @@
+/* ─── Top progress thread ───────────────────────────────── */
+.top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 3100;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  visibility: hidden;
+  background: linear-gradient(90deg, var(--lojuvard) 0 40%, var(--firuza) 40% 70%, var(--zar) 70% 100%);
+  box-shadow: 0 0 10px rgba(31, 79, 163, 0.45);
+}
+
+/* ─── Rosette loader ────────────────────────────────────── */
+.loader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--lojuvard);
+}
+.rosette { overflow: visible; display: block; }
+.rosette-petal { fill: currentColor; }
+.rosette-petal-1 { fill: var(--firuza); }
+.rosette-petal-2 { fill: var(--anor); }
+.rosette-petal-3 { fill: var(--zar); }
+.rosette-core { fill: var(--siyoh); }
+[data-theme="dark"] .rosette-core { fill: var(--ganch); }
+.loader-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.page-fallback {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rosette-petal { opacity: 0.85; }
+}
+
+/* ─── Micro interactions (src/motion/micro.js) ──────────── */
+/* While GSAP presses an element, CSS must not also transition its transform. */
+.is-gsap-pressing { transition-property: background-color, border-color, color, box-shadow !important; }
+
+.heart-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2500;
+}
+.heart-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--anor);
+}
+.heart-burst i:nth-child(3n + 2) { background: var(--zar); }
+.heart-burst i:nth-child(3n) { background: var(--firuza); }

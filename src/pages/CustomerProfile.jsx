@@ -3,9 +3,9 @@ import { useAuthStore } from '../store/useStore';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../data/constants';
-import { toast } from 'react-toastify';
+import { toast } from '../motion/toast';
 import { User, Package, Settings, LogOut, Clock, Check, Truck, XCircle, MessageSquare, Send, ShieldCheck } from 'lucide-react';
-import { BounceLoader } from 'react-spinners';
+import Loader from '../components/Loader';
 import './CustomerProfile.css';
 
 // Simple client-side cache to enable instant tab switching without full unmount reloading
@@ -134,15 +134,14 @@ export default function CustomerProfilePage() {
     cachedMessages = null;
     cachedCertificates = null;
     cachedUserId = null;
-    toast.info("Tizimdan muvaffaqiyatli chiqdingiz! 👋");
+    toast.info("Tizimdan muvaffaqiyatli chiqdingiz!");
     navigate('/');
   };
 
   if (isLoading) {
     return (
       <div className="page-with-header" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', flexDirection: 'column', gap: '16px' }}>
-        <BounceLoader color="var(--brand-500)" size={45} />
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', color: 'var(--text-primary)' }}>Yuklanmoqda...</span>
+        <Loader size={52} showLabel />
       </div>
     );
   }

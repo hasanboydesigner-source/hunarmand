@@ -5,9 +5,10 @@ import { MOCK_CRAFTSMEN, MOCK_PRODUCTS, CATEGORIES, API_URL } from '../data/cons
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
 import { Star, MapPin, CheckCircle2, Send, Package, ShoppingBag, Clock, Award, MessageCircle } from 'lucide-react';
-import { toast } from 'react-toastify';
+import { toast } from '../motion/toast';
 import { useAuthStore } from '../store/useStore';
 import Modal from '../components/Modal';
+import Loader from '../components/Loader';
 import './CraftsmanProfile.css';
 
 export default function CraftsmanProfilePage() {
@@ -66,7 +67,7 @@ export default function CraftsmanProfilePage() {
   }, [slug]);
 
   if (loading) {
-    return <div className="page-with-header" style={{ display:'flex', justifyContent:'center', alignItems:'center', height:'60vh' }}>Yuklanmoqda...</div>;
+    return <div className="page-with-header page-fallback"><Loader showLabel /></div>;
   }
 
   if (!craftsman) {

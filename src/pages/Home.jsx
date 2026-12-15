@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, MapPin, BadgeCheck } from 'lucide-react';
@@ -8,14 +8,10 @@ import { useUIStore } from '../store/useStore';
 import ProductCard from '../components/ProductCard';
 import CategoryIcon from '../components/CategoryIcon';
 import { ProductCardSkeleton } from '../components/Skeletons';
+import { gsap } from '../motion/gsap';
+import { useScrollScene } from '../motion/scroll';
+import CharxHero from '../components/charx/CharxHero';
 import './Home.css';
-
-// Shown only until the catalogue has enough photographed products of its own.
-const FALLBACK_HERO = [
-  'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=900&q=75',
-  'https://images.unsplash.com/photo-1600166898405-da9535204843?w=700&q=75',
-  'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=700&q=75',
-];
 
 // Each craft gets one of the palette's four glazes, in a fixed rotation.
 const GLAZES = ['var(--lojuvard)', 'var(--firuza)', 'var(--anor)', 'var(--zar)'];
@@ -53,10 +49,11 @@ export default function HomePage() {
 
   const inStock = useMemo(() => products.filter((p) => p.inStock > 0), [products]);
 
-  const heroImages = useMemo(() => {
-    const own = inStock.filter((p) => p.image).slice(0, 3).map((p) => ({ src: p.image, to: `/products/${p._id}`, title: p.title }));
-    return own.length === 3 ? own : FALLBACK_HERO.map((src) => ({ src, to: '/products', title: '' }));
-  }, [inStock]);
+  // Devices without 3D see a photograph: the catalogue's own ceramics if it has any.
+  const heroPhoto = useMemo(
+    () => inStock.find((p) => p.image && toCategoryId(p.category) === 'keramika')?.image,
+    [inStock],
+  );
 
   const featured = useMemo(() => {
     const reviewed = inStock.filter((p) => p.reviewCount > 0).sort((a, b) => b.rating - a.rating || b.sold - a.sold);
@@ -87,47 +84,24 @@ export default function HomePage() {
   }, [craftsmen, products]);
 
   const steps = [1, 2, 3, 4].map((n) => ({ title: t(`home2.step${n}_t`), text: t(`home2.step${n}_d`) }));
-  const ownHero = Boolean(heroImages[0].title);
+  // Buying is a real sequence, so its rules fill one after another as the
+  // reader scrolls through it. Without motion the rules are simply full.
+  const stepsRef = useRef(null);
+  useScrollScene(() => {
+    gsap.timeline({
+      scrollTrigger: { trigger: stepsRef.current, start: 'top 75%', end: 'bottom 55%', scrub: 0.6 },
+    }).fromTo('.hm-step', { '--fill': 0 }, { '--fill': 1, ease: 'none', stagger: 1, duration: 1 });
+  }, { scope: stepsRef });
 
   return (
     <div className="home-page page-with-header">
-      {/* ── Hero ─────────────────────────────────────── */}
-      <section className="hm-hero">
-        <div className="container hm-hero-grid">
-          <div className="hm-hero-copy">
-            <h1 className="hm-hero-title">{t('home2.hero_title')}</h1>
-            <p className="hm-hero-sub">{t('home2.hero_sub')}</p>
-            <div className="hm-hero-actions">
-              <Link to="/products" className="btn btn-primary btn-lg">{t('home2.hero_cta')}</Link>
-              <Link to="/craftsmen" className="btn btn-outline btn-lg">{t('home2.hero_cta2')}</Link>
-            </div>
-            {!loading && !failed && products.length > 0 && (
-              <dl className="hm-hero-facts">
-                <div><dt>{craftsmen.length}</dt><dd>{t('home2.fact_makers')}</dd></div>
-                <div><dt>{products.length}</dt><dd>{t('home2.fact_items')}</dd></div>
-                <div><dt>{CATEGORIES.length}</dt><dd>{t('home2.fact_crafts')}</dd></div>
-              </dl>
-            )}
-          </div>
-
-          <div className="hm-hero-art" aria-hidden={ownHero ? undefined : 'true'}>
-            {heroImages.map((img, i) => (
-              <Link
-                key={img.src + i}
-                to={img.to}
-                className={`hm-arch hm-arch-${i + 1}`}
-                tabIndex={ownHero ? 0 : -1}
-                aria-label={img.title || undefined}
-              >
-                <span className="hm-arch-frame ravoq">
-                  <img src={img.src} alt="" fetchPriority={i === 0 ? 'high' : 'auto'} />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-        <div className="abr-band" />
-      </section>
+      {/* ── Hero: «Charx», the visitor throws a ko'za ── */}
+      <CharxHero
+        photo={heroPhoto}
+        hasCeramics={loading || failed || countsByCraft.keramika > 0}
+        hasKnives={loading || failed || products.some((p) => /pichoq/i.test(p.title || ''))}
+        hasDoppi={loading || failed || products.some((p) => /do.?ppi/i.test(p.title || ''))}
+      />
 
       {/* ── Crafts ───────────────────────────────────── */}
       <section className="section hm-crafts">
@@ -219,7 +193,7 @@ export default function HomePage() {
       <section className="section hm-steps">
         <div className="container">
           <h2 className="hm-steps-title">{t('home2.steps_title')}</h2>
-          <ol className="hm-step-list">
+          <ol className="hm-step-list" ref={stepsRef}>
             {steps.map((s) => (
               <li key={s.title} className="hm-step">
                 <h3>{s.title}</h3>

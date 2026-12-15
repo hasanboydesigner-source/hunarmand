@@ -117,7 +117,7 @@ export default function SearchModal() {
     try {
       const form = new FormData();
       form.append('image', file);
-      const { data } = await axios.post(`${API_URL}/search/visual`, form);
+      const { data } = await axios.post(`${API_URL}/search/visual`, form, { silent: true });
       const list = Array.isArray(data) ? data : data?.results || [];
       setVisual((v) => v && ({ ...v, status: 'done', results: list, description: data?.description || '' }));
     } catch (err) {

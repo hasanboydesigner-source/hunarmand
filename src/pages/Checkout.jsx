@@ -3,7 +3,8 @@ import { Link, Navigate } from 'react-router-dom';
 import axios from 'axios';
 import { CheckCircle2, ChevronLeft, Truck, Zap, Store, Wallet, CreditCard, Pencil, Loader2 } from 'lucide-react';
 import { useCartStore, useAuthStore } from '../store/useStore';
-import { formatPrice, API_URL, REGIONS } from '../data/constants';
+import { API_URL, REGIONS } from '../data/constants';
+import { formatSum as formatPrice } from '../data/craft';
 import './Checkout.css';
 
 const STEPS = ['Manzil', "To'lov", 'Tasdiqlash'];

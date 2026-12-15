@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Menu, X, LayoutDashboard, ShoppingBag, MessageCircle, Settings as SettingsIcon, Bot } from 'lucide-react';
 import { useAuthStore } from '../store/useStore';
-import { toast } from 'react-toastify';
+import { toast } from '../motion/toast';
 import axios from 'axios';
 import { API_URL } from '../data/constants';
 import './Dashboard.css';
@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const [active, setActive] = useState(defaultTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Toasts via react-toastify
+  // Toasts (src/motion/toast.js)
   const addToast = (message, type = 'success') => {
     if (type === 'success') {
       toast.success(message);

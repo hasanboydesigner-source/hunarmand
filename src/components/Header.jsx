@@ -2,7 +2,8 @@ import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import { useCartStore, useWishlistStore, useAuthStore, useUIStore } from '../store/useStore';
 import { getInitials } from '../data/constants';
-import { toast } from 'react-toastify';
+import { toast } from '../motion/toast';
+import { useBump } from '../motion/micro';
 import {
   ShoppingCart, Heart, Search, Menu, X, Sun, Moon,
   User, LogOut, LayoutDashboard, Package, ChevronDown
@@ -18,6 +19,8 @@ export default function Header() {
   const { user, isAuthenticated, logout } = useAuthStore();
   const cartCount = useCartStore((s) => s.items.reduce((a, i) => a + i.quantity, 0));
   const wishCount = useWishlistStore((s) => s.items.length);
+  const cartBadge = useBump(cartCount);
+  const wishBadge = useBump(wishCount);
   const { theme, toggleTheme, openSearch } = useUIStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -90,11 +93,11 @@ export default function Header() {
           </button>
           <Link to="/wishlist" className="icon-btn icon-btn-badge hide-on-mobile" id="wishlist-btn" aria-label="Sevimlilar">
             <Heart size={20} />
-            {wishCount > 0 && <span className="badge-dot">{wishCount}</span>}
+            {wishCount > 0 && <span ref={wishBadge} className="badge-dot">{wishCount}</span>}
           </Link>
           <Link to="/cart" className="icon-btn icon-btn-badge hide-on-mobile" id="cart-btn" aria-label={t('nav.cart')}>
             <ShoppingCart size={20} />
-            {cartCount > 0 && <span className="badge-dot">{cartCount}</span>}
+            {cartCount > 0 && <span ref={cartBadge} className="badge-dot">{cartCount}</span>}
           </Link>
 
           {isAuthenticated ? (

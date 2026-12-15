@@ -1,7 +1,25 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { gsap, prefersReducedMotion } from '../motion/gsap';
 import './Modal.css';
+
+// The backdrop fades, the panel rises (or slides up as a sheet on phones), and its
+// sections follow a beat later so the eye lands on the title first.
+function animateIn(panel) {
+  if (!panel || prefersReducedMotion()) return null;
+  const sheet = window.matchMedia('(max-width: 600px)').matches;
+  const parts = panel.querySelectorAll(':scope > .modal-head, :scope > .modal-body, :scope > .modal-foot');
+  return gsap.timeline()
+    .fromTo(panel.parentElement, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out', clearProps: 'opacity' }, 0)
+    .fromTo(panel,
+      sheet ? { yPercent: 100 } : { opacity: 0, y: 22, scale: 0.97 },
+      sheet
+        ? { yPercent: 0, duration: 0.42, ease: 'expo.out', clearProps: 'transform' }
+        : { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: 'back.out(1.5)', clearProps: 'opacity,transform' },
+      0)
+    .fromTo(parts, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.05, ease: 'power2.out', clearProps: 'opacity,transform' }, 0.1);
+}
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -32,7 +50,8 @@ export default function Modal({ title, description, onClose, children, footer, s
     const first = box?.querySelector('[data-autofocus]')
       || (focusFirstField && box?.querySelector('.modal-body :is(input:not([type="file"]):not([type="radio"]):not([type="checkbox"]), textarea, select):not([disabled])'))
       || box?.querySelector('.modal-x');
-    first?.focus();
+    first?.focus({ preventScroll: true });
+    const intro = animateIn(box);
 
     const token = {};
     stack.push(token);
@@ -52,6 +71,7 @@ export default function Modal({ title, description, onClose, children, footer, s
     if (stack.length === 1) document.body.style.overflow = 'hidden';
 
     return () => {
+      intro?.kill();
       document.removeEventListener('keydown', onKey);
       stack.splice(stack.indexOf(token), 1);
       if (stack.length === 0) document.body.style.overflow = '';

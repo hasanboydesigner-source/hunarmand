@@ -32,7 +32,7 @@ export function useDashboardData(user, addToast, updateUser) {
     const fetchMessages = async () => {
       if (user?.id) {
         try {
-          const msgRes = await axios.get(`${API_URL}/messages/craftsman/${user.id}`);
+          const msgRes = await axios.get(`${API_URL}/messages/craftsman/${user.id}`, { silent: true });
           setAllMessages(msgRes.data);
         } catch (err) {
           console.error("Message sync error:", err);

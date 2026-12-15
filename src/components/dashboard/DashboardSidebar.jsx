@@ -1,7 +1,7 @@
 import { LayoutDashboard, Package, ShoppingBag, Star, MessageCircle, Settings, LogOut, ChevronLeft, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useStore';
-import { toast } from 'react-toastify';
+import { toast } from '../../motion/toast';
 
 
 export default function DashboardSidebar({ active, setActive, unreadOrders, unreadMessages, unreadReviews }) {
@@ -24,7 +24,7 @@ export default function DashboardSidebar({ active, setActive, unreadOrders, unre
 
   const handleLogout = () => { 
     logout(); 
-    toast.info("Tizimdan muvaffaqiyatli chiqdingiz! 👋");
+    toast.info("Tizimdan muvaffaqiyatli chiqdingiz!");
     navigate('/'); 
   };
 

@@ -7,13 +7,14 @@ import 'swiper/css/navigation';
 import 'swiper/css/thumbs';
 import 'swiper/css/free-mode';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { MOCK_PRODUCTS, formatPrice, getDiscount, MOCK_CRAFTSMEN, API_URL, toCategoryId, findCategory } from '../data/constants';
+import { MOCK_PRODUCTS, getDiscount, MOCK_CRAFTSMEN, API_URL, toCategoryId, findCategory, getInitials } from '../data/constants';
+import { craftGlaze, formatSum } from '../data/craft';
 import { useCartStore, useWishlistStore, useAuthStore } from '../store/useStore';
 import ProductCard from '../components/ProductCard';
 import { ProductDetailSkeleton } from '../components/Skeletons';
 import CategoryIcon from '../components/CategoryIcon';
-import { toast } from 'react-toastify';
-import { Star, Heart, ShoppingCart, Zap, MapPin, Package, Clock, Shield, ChevronRight, MessageCircle, ExternalLink, Plus, Minus, CheckCircle2, Truck, RotateCcw, Send, X, ShieldCheck, Box } from 'lucide-react';
+import { toast } from '../motion/toast';
+import { Star, Heart, ShoppingCart, MapPin, ChevronRight, MessageCircle, Plus, Minus, BadgeCheck, Truck, RotateCcw, Send, ShieldCheck, Box } from 'lucide-react';
 import Modal from '../components/Modal';
 import './ProductDetail.css';
 
@@ -29,7 +30,6 @@ export default function ProductDetailPage() {
   const { toggle, has } = useWishlistStore();
   const { user } = useAuthStore();
   const [qty, setQty] = useState(1);
-  const [activeTab, setActiveTab] = useState('desc');
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const [show3D, setShow3D] = useState(false);
 
@@ -162,7 +162,7 @@ export default function ProductDetailPage() {
   // Cart and wishlist live on the device, so guests can use them; sign-in is asked at checkout.
   const handleAddToCart = () => {
     addItem(product, qty);
-    toast.success(`${qty} ta "${product.title}" savatga qo'shildi!`, { icon: '🛒' });
+    toast.success(`${qty} ta "${product.title}" savatga qo'shildi`, { action: { label: "Savatga o'tish", onClick: () => navigate('/cart') } });
   };
 
   const handleBuyNow = () => {
@@ -172,7 +172,7 @@ export default function ProductDetailPage() {
 
   const handleWishlist = () => {
     toggle(product);
-    toast(wished ? 'Sevimlilardan olib tashlandi' : "Sevimlilarga qo'shildi", { icon: wished ? '💔' : '❤️' });
+    toast(wished ? 'Sevimlilardan olib tashlandi' : "Sevimlilarga qo'shildi");
   };
 
   const handleReviewSubmit = async (e) => {
@@ -252,388 +252,321 @@ export default function ProductDetailPage() {
   };
 
 
+  const cat = findCategory(product.category);
+  const catId = toCategoryId(product.category);
+  const catLabel = cat?.label || product.category;
+  const maker = product.craftsman && typeof product.craftsman === 'object' ? product.craftsman : null;
+  const makerName = maker?.shopName || maker?.name;
+  const makerId = maker?._id || maker?.id;
+  const inStock = Number(product.inStock) > 0;
+  const lowStock = inStock && product.inStock <= 3;
+  const rating = Number(product.rating || 0);
+  const facts = [
+    ['Material', product.material || product.materials],
+    ["O'lchami", product.dimensions],
+    ["Og'irligi", product.weight],
+    ['Tayyorlash muddati', product.preparationTime || product.productionTime],
+    ['Artikul', product.sku],
+  ].filter(([, v]) => v);
+  const stars = (value, size) => [1, 2, 3, 4, 5].map((s) => (
+    <Star key={s} size={size} fill={s <= Math.round(value) ? 'currentColor' : 'none'} aria-hidden="true" />
+  ));
+
   return (
-    <div className="pd-page page-with-header pattern-bg-dark">
-      {/* Breadcrumb */}
-      <div className="breadcrumb-bar">
-        <div className="container">
-          <nav className="breadcrumb">
-            <Link to="/">Bosh sahifa</Link><ChevronRight size={13} />
-            <Link to="/products">Mahsulotlar</Link><ChevronRight size={13} />
-            <Link to={`/products?category=${toCategoryId(product.category)}`}>
-              {findCategory(product.category)?.label || product.category}
-            </Link><ChevronRight size={13} />
-            <span>{product.title}</span>
-          </nav>
-        </div>
+    <div className="pd-page page-with-header" style={{ '--glaze': craftGlaze(product.category) }}>
+      <div className="container">
+        <nav className="pd-crumbs" aria-label="Sahifa yo'li">
+          <Link to="/">Bosh sahifa</Link><ChevronRight size={13} aria-hidden="true" />
+          <Link to="/products">Mahsulotlar</Link><ChevronRight size={13} aria-hidden="true" />
+          <Link to={`/products?category=${catId}`}>{catLabel}</Link><ChevronRight size={13} aria-hidden="true" />
+          <span aria-current="page">{product.title}</span>
+        </nav>
       </div>
 
       <div className="container pd-grid">
-        {/* ── Left: Gallery ── */}
-        <div className="pd-gallery" style={{ minWidth: 0, maxWidth: '100%', overflow: 'hidden' }}>
-          <div className="pd-main-img" style={{ overflow: 'hidden', maxWidth: '100%' }}>
+        {/* ── Gallery: the object whole, on a plaster shelf ── */}
+        <section className="pd-gallery" aria-label="Rasmlar">
+          <div className="pd-stage">
             {show3D && product.model3DUrl ? (
-              <div style={{ width: '100%', height: '100%', minHeight: '400px', background: 'var(--bg-tertiary)', borderRadius: '12px' }}>
-                <model-viewer
-                  src={product.model3DUrl}
-                  ios-src={product.model3DUrl}
-                  poster={product.image}
-                  alt="3D model of the product"
-                  shadow-intensity="1"
-                  camera-controls
-                  auto-rotate
-                  ar
-                  style={{ width: '100%', height: '100%' }}
-                >
-                  <button slot="ar-button" style={{ backgroundColor: 'white', borderRadius: '4px', border: 'none', position: 'absolute', top: '16px', right: '16px', padding: '8px 16px', fontWeight: 600, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}>
-                    AR da ko'rish
-                  </button>
-                </model-viewer>
-              </div>
+              <model-viewer
+                src={product.model3DUrl}
+                ios-src={product.model3DUrl}
+                poster={product.image}
+                alt={product.title}
+                shadow-intensity="1"
+                camera-controls
+                auto-rotate
+                ar
+                class="pd-model"
+              >
+                <button slot="ar-button" className="pd-ar-btn">AR da ko'rish</button>
+              </model-viewer>
             ) : (
               <Swiper
                 spaceBetween={0}
-                navigation={false}
-                thumbs={{ swiper: thumbsSwiper }}
+                thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
                 modules={[FreeMode, Navigation, Thumbs]}
-                className="pd-main-swiper"
-                style={{ width: '100%', height: '100%', overflow: 'hidden' }}
+                className="pd-swiper"
               >
                 {images.map((img, i) => (
-                  <SwiperSlide key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', width: '100%', boxSizing: 'border-box', padding: '0px', overflow: 'hidden' }}>
-                    <img src={img} alt={`${product.title} ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover', mixBlendMode: 'multiply', display: 'block' }} />
+                  <SwiperSlide key={i} className="pd-slide">
+                    <img src={img} alt={`${product.title}, ${i + 1}-rasm`} fetchPriority={i === 0 ? 'high' : 'auto'} />
                   </SwiperSlide>
                 ))}
               </Swiper>
             )}
-            
+
+            {discount > 0 && !show3D && <span className="pd-badge">−{discount}%</span>}
             {product.model3DUrl && (
-              <button 
-                className="pd-3d-toggle-btn"
-                onClick={() => setShow3D(!show3D)}
-                style={{ position: 'absolute', bottom: '16px', left: '16px', zIndex: 10, background: show3D ? 'var(--text-primary)' : 'var(--brand-500)', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: '50px', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '500', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}
-              >
-                <Box size={16} /> {show3D ? "Rasmni ko'rish" : "3D (AR) ko'rish"}
+              <button type="button" className="pd-3d-btn" onClick={() => setShow3D(!show3D)}>
+                <Box size={16} aria-hidden="true" /> {show3D ? "Rasmlarni ko'rish" : "3D ko'rinish"}
               </button>
             )}
-            
-            {discount > 0 && !show3D && <div className="pd-discount-badge">-{discount}%</div>}
-            {product.isNew && <div className="pd-new-badge">Yangi</div>}
-            <button className={`pd-wish-btn ${wished ? 'active' : ''}`} onClick={handleWishlist}>
-              <Heart size={20} fill={wished ? '#ef4444' : 'none'} color={wished ? '#ef4444' : 'currentColor'} />
-            </button>
           </div>
-          <div className="pd-thumbnails" style={{ maxWidth: '100%', overflow: 'hidden' }}>
+
+          {images.length > 1 && (
             <Swiper
               onSwiper={setThumbsSwiper}
               spaceBetween={10}
-              slidesPerView={'auto'}
-              freeMode={true}
-              watchSlidesProgress={true}
+              slidesPerView="auto"
+              freeMode
+              watchSlidesProgress
               modules={[FreeMode, Navigation, Thumbs]}
-              className="pd-thumbs-swiper"
-              style={{ width: '100%', maxWidth: '100%' }}
+              className="pd-thumbs"
             >
               {images.map((img, i) => (
-                <SwiperSlide key={i}>
-                  <div className="pd-thumb">
-                    <img src={img} alt={`Thumbnail ${i + 1}`} />
-                  </div>
+                <SwiperSlide key={i} className="pd-thumb">
+                  <img src={img} alt="" />
                 </SwiperSlide>
               ))}
             </Swiper>
-          </div>
-        </div>
+          )}
+        </section>
 
-        {/* ── Right: Info ── */}
-        <div className="pd-info">
-          <div className="pd-category-tag">
-            <span className="cat-icon-sm"><CategoryIcon name={findCategory(product.category)?.icon} size={13} /></span>
-            {findCategory(product.category)?.label || product.category}
-          </div>
+        {/* ── Buying panel ── */}
+        <aside className="pd-buy">
+          <Link to={`/products?category=${catId}`} className="pd-craft">
+            <CategoryIcon name={cat?.icon} size={15} /> {catLabel}
+          </Link>
           <h1 className="pd-title">{product.title}</h1>
 
-          <div className="pd-rating-row">
-            <div className="stars">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} size={15} fill={s <= Math.round(product.rating) ? 'var(--zar)' : 'none'} color="var(--zar)" />
-              ))}
-            </div>
-            <span className="pd-rating-num">{Number(product.rating || 0).toFixed(1)}</span>
-            <span className="pd-review-count">({product.reviewCount} sharh)</span>
-            <span className="pd-sold">{product.sold} ta sotilgan</span>
+          <div className="pd-proof">
+            {product.reviewCount > 0 ? (
+              <a href="#sharhlar" className="pd-proof-rating">
+                <span className="pd-stars" aria-hidden="true">{stars(rating, 15)}</span>
+                <strong>{rating.toFixed(1)}</strong>
+                <span>{product.reviewCount} ta sharh</span>
+              </a>
+            ) : (
+              <span className="pd-proof-muted">Hali sharh yo'q</span>
+            )}
+            {product.sold > 0 && <span className="pd-proof-muted">{product.sold} ta sotilgan</span>}
           </div>
 
-          <div className="pd-price-block">
-            <span className="pd-price">{formatPrice(product.price)}</span>
-            {product.originalPrice && <span className="pd-orig-price">{formatPrice(product.originalPrice)}</span>}
-            {discount > 0 && <span className="pd-save-badge">-{discount}% tejash</span>}
+          <div className="pd-price-row">
+            <span className="pd-price">{formatSum(product.price)}</span>
+            {discount > 0 && <s className="pd-was">{formatSum(product.originalPrice)}</s>}
           </div>
 
-          {/* Quick Specs */}
-          <div className="pd-quick-specs">
-            <div className="pd-spec">
-              <Package size={14} /> <span><strong>SKU:</strong> {product.sku}</span>
-            </div>
-            <div className="pd-spec">
-              <Clock size={14} /> <span><strong>Tayyorlash:</strong> {product.preparationTime || product.productionTime || 'Darhol'}</span>
-            </div>
-            <div className="pd-spec">
-              <Shield size={14} /> <span><strong>Material:</strong> {product.material || product.materials || "Noma'lum"}</span>
-            </div>
-          </div>
+          <p className={`pd-stock ${!inStock ? 'is-out' : lowStock ? 'is-low' : 'is-in'}`}>
+            {!inStock ? 'Hozir sotuvda yo\'q' : lowStock ? `Faqat ${product.inStock} ta qoldi` : 'Sotuvda bor'}
+          </p>
 
-          {/* Stock */}
-          <div className={`pd-stock ${product.inStock <= 0 ? 'out' : product.inStock <= 3 ? 'low' : 'in'}`}>
-            <CheckCircle2 size={15} />
-            {product.inStock <= 0 ? 'Mahsulot tugagan' : product.inStock <= 3 ? `Faqat ${product.inStock} ta qoldi!` : `Mavjud (${product.inStock} ta)`}
-          </div>
-
-          {/* Qty + Actions */}
-          {product.inStock > 0 ? (
-            <div className="pd-qty-row">
-              <div className="qty-control">
-                <button className="qty-btn" onClick={() => setQty(Math.max(1, qty - 1))}><Minus size={14} /></button>
-                <span className="qty-value">{qty}</span>
-                <button 
-                  className={`qty-btn ${qty >= product.inStock ? 'disabled' : ''}`} 
-                  onClick={() => {
-                    if (qty >= product.inStock) {
-                      toast.warning("Mahsulot boshqa qolmadi!", { icon: '⚠️' });
-                      return;
-                    }
-                    setQty(qty + 1);
-                  }}
-                  style={{ opacity: qty >= product.inStock ? 0.5 : 1 }}
-                >
-                  <Plus size={14} />
-                </button>
+          {inStock ? (
+            <div className="pd-actions">
+              <div className="pd-qty" role="group" aria-label="Soni">
+                <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} disabled={qty <= 1} aria-label="Kamaytirish"><Minus size={15} /></button>
+                <output aria-live="polite">{qty}</output>
+                <button
+                  type="button"
+                  onClick={() => setQty(Math.min(product.inStock, qty + 1))}
+                  disabled={qty >= product.inStock}
+                  aria-label="Ko'paytirish"
+                ><Plus size={15} /></button>
               </div>
-              <div className="pd-actions">
-                <button className="btn btn-primary btn-lg pd-action-btn" onClick={handleAddToCart}>
-                  <ShoppingCart size={17} /> Savatga
-                </button>
-                <button className="btn btn-secondary btn-lg pd-action-btn" onClick={handleBuyNow}>
-                  <Zap size={17} /> Hozir sotib ol
-                </button>
-              </div>
+              <button type="button" className="btn btn-primary btn-lg pd-add" onClick={handleAddToCart}>
+                <ShoppingCart size={18} aria-hidden="true" /> Savatga qo'shish
+              </button>
+              <button
+                type="button"
+                className={`pd-wish${wished ? ' is-on' : ''}`}
+                onClick={handleWishlist}
+                aria-pressed={wished}
+                aria-label={wished ? 'Sevimlilardan olib tashlash' : "Sevimlilarga qo'shish"}
+              >
+                <Heart size={20} fill={wished ? 'currentColor' : 'none'} />
+              </button>
+              <button type="button" className="pd-buy-now" onClick={handleBuyNow}>Hozir sotib olish</button>
             </div>
           ) : (
-            <div style={{ padding: '16px', background: '#fee2e2', color: '#b91c1c', borderRadius: '8px', marginBottom: '24px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <X size={20} /> Ushbu mahsulot hozirda sotuvda mavjud emas.
-            </div>
-          )}
-
-          {/* Guarantees */}
-          <div className="pd-guarantees">
-            <div className="pd-guarantee" style={{ background: 'rgba(201, 122, 34, 0.05)', border: '1px solid rgba(201, 122, 34, 0.2)', padding: '12px', borderRadius: '8px' }}>
-              <ShieldCheck size={20} color="var(--brand-500)" />
-              <span style={{ color: 'var(--brand-500)', fontWeight: 500 }}>Haqiqiylik Sertifikati bilan ta'minlanadi</span>
-            </div>
-            <div className="pd-guarantee"><Truck size={16} /><span>O'zbekiston bo'ylab yetkazib berish</span></div>
-            <div className="pd-guarantee"><RotateCcw size={16} /><span>14 kun ichida qaytarish kafolati</span></div>
-            <div className="pd-guarantee"><Shield size={16} /><span>Sifat kafolati berilgan</span></div>
-          </div>
-
-          {/* ── Craftsman Card ── */}
-          <div className="craftsman-card-pd">
-            <div className="cc-header">
-              <div className="avatar avatar-lg">{(product.craftsman?.shopName || product.craftsman?.name || '').split(' ').map(n=>n[0]).join('').substring(0,2)}</div>
-              <div className="cc-info">
-                <div className="cc-name-row">
-                  <h5>{product.craftsman?.shopName || product.craftsman?.name}</h5>
-                  {product.craftsman?.isVerified && <CheckCircle2 size={15} className="verified-icon" />}
-                </div>
-                <p className="cc-region"><MapPin size={12} /> {product.craftsman?.region}</p>
-                <div className="cc-rating">
-                  <Star size={12} fill="var(--zar)" color="var(--zar)" />
-                  <span>{Number(product.craftsman?.rating || 0).toFixed(1)}</span>
-                </div>
-              </div>
-            </div>
-            <div className="cc-actions">
-              <button 
-                onClick={openMessage} 
-                className="btn btn-secondary btn-sm"
-              >
-                <MessageCircle size={13} /> Xabar yozish
+            <div className="pd-actions">
+              <button type="button" className="btn btn-primary btn-lg pd-add" onClick={openMessage}>
+                <MessageCircle size={18} aria-hidden="true" /> Ustadan buyurtma qilish
               </button>
-              <Link to={`/craftsmen/${product.craftsman?._id || product.craftsman?.id}`} className="btn btn-primary btn-sm">
-                <ExternalLink size={13} /> Do'konni ko'rish
-              </Link>
-              <a 
-                href={`https://t.me/${product.craftsman?.telegram || 'E_Hunarmand_bot'}`}
-                target="_blank" 
-                rel="noreferrer" 
-                className="btn btn-sm telegram-btn"
+              <button
+                type="button"
+                className={`pd-wish${wished ? ' is-on' : ''}`}
+                onClick={handleWishlist}
+                aria-pressed={wished}
+                aria-label={wished ? 'Sevimlilardan olib tashlash' : "Sevimlilarga qo'shish"}
               >
-                <Send size={15}/> Telegram
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Tabs ── */}
-      <div className="container pd-tabs-section">
-        <div className="pd-tabs">
-          {['desc', 'specs', 'reviews'].map((tab) => (
-            <button key={tab} className={`pd-tab ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
-              {tab === 'desc' ? 'Tavsif' : tab === 'specs' ? 'Xususiyatlar' : `Sharhlar (${reviews.length})`}
-            </button>
-          ))}
-        </div>
-
-        <div className="pd-tab-content">
-          {activeTab === 'desc' && (
-            <div className="prose">
-              <p>{product.description}</p>
-              {product.careInstructions && <p><strong>Parvarish:</strong> {product.careInstructions}</p>}
+                <Heart size={20} fill={wished ? 'currentColor' : 'none'} />
+              </button>
+              <p className="pd-out-note">Usta xuddi shunday buyumni sizga alohida yasab berishi mumkin. Narx va muddatni xabarda kelishib olasiz.</p>
             </div>
           )}
 
-          {activeTab === 'specs' && (
-            <div className="specs-table-wrap">
-              <table className="table specs-table">
-                <tbody>
-                  <tr><td>Material</td><td>{product.material || product.materials || '-'}</td></tr>
-                  <tr><td>O'lchami</td><td>{product.dimensions || '-'}</td></tr>
-                  <tr><td>Og'irligi</td><td>{product.weight || '-'}</td></tr>
-                  <tr><td>SKU</td><td>{product.sku || '-'}</td></tr>
-                  <tr><td>Tayyorlash vaqti</td><td>{product.preparationTime || product.productionTime || '-'}</td></tr>
-                  <tr><td>Kategoriya</td><td>{findCategory(product.category)?.label || product.category}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {activeTab === 'reviews' && (
-            <div className="reviews-section">
-              <div className="reviews-summary">
-                <div className="reviews-score">
-                  <span className="big-score">{Number(product.rating || 0).toFixed(1)}</span>
-                  <div className="stars">
-                    {[1, 2, 3, 4, 5].map(s => <Star key={s} size={20} fill={s <= Math.round(product.rating) ? 'var(--zar)' : 'none'} color="var(--zar)" />)}
-                  </div>
-                  <p>{product.reviewCount} ta sharh</p>
-                </div>
+          {/* The maker: who made it and how to reach them */}
+          {maker && (
+            <div className="pd-maker">
+              <span className="pd-maker-avatar" aria-hidden="true">{getInitials(makerName)}</span>
+              <div className="pd-maker-body">
+                <p className="pd-maker-name">
+                  {makerName}
+                  {maker.isVerified && <BadgeCheck size={16} className="pd-verified" aria-label="Tasdiqlangan usta" />}
+                </p>
+                {maker.region && <p className="pd-maker-region"><MapPin size={13} aria-hidden="true" /> {maker.region}</p>}
               </div>
-              <div className="reviews-list">
-                {reviews.length === 0 ? (
-                  <p className="no-reviews">Hali sharh qoldirilmagan</p>
-                ) : reviews.map((r, i) => (
-                  <div key={r._id || r.id || i} className="review-item">
-                    <div className="review-header">
-                      <div className="avatar avatar-sm">{(r.author || r.name || '?')[0]}</div>
-                      <div>
-                        <div className="review-author-row">
-                          <strong>{r.author}</strong>
-                        </div>
-                        <div className="stars">
-                          {[1, 2, 3, 4, 5].map(s => <Star key={s} size={11} fill={s <= r.rating ? 'var(--zar)' : 'none'} color="var(--zar)" />)}
-                        </div>
-                      </div>
-                      <span className="review-date">{new Date(r.createdAt || Date.now()).toLocaleDateString('uz-UZ')}</span>
-                    </div>
-                    <p className="review-text">{r.text}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Add Review Form */}
-              <div className="add-review-section" style={{ marginTop: '30px', padding: '20px', background: 'var(--bg-secondary)', borderRadius: '12px' }}>
-                {user && reviews.some(r => r.author === user.name || r.userId === user.id) ? (
-                  <div style={{ textAlign: 'center', padding: '16px 0', color: '#888' }}>
-                    <CheckCircle2 size={28} color="var(--brand-500)" style={{ marginBottom: 8 }}/>
-                    <p style={{ fontWeight: 600, color: '#333', marginBottom: 4 }}>Siz allaqachon sharh qoldirdingiz</p>
-                    <p style={{ fontSize: 13, margin: 0 }}>Har bir mahsulotga faqat bir marta sharh yoziladi.</p>
-                  </div>
-                ) : (
-                  <>
-                    <h4 style={{ marginBottom: '15px' }}>Sharh yozish</h4>
-                    <div style={{ display: 'flex', gap: '5px', marginBottom: '15px' }}>
-                      {[1, 2, 3, 4, 5].map(s => (
-                        <Star
-                          key={s} size={24}
-                          fill={s <= reviewForm.rating ? 'var(--zar)' : 'none'}
-                          color={s <= reviewForm.rating ? 'var(--zar)' : '#d1d5db'}
-                          onClick={() => setReviewForm(prev => ({ ...prev, rating: s }))}
-                          style={{ cursor: 'pointer' }}
-                        />
-                      ))}
-                    </div>
-                    {user ? (
-                      <form onSubmit={handleReviewSubmit}>
-                        <textarea
-                          className="form-input"
-                          placeholder="Fikringizni yozing..."
-                          rows={4}
-                          value={reviewForm.text}
-                          onChange={e => setReviewForm(prev => ({ ...prev, text: e.target.value }))}
-                          style={{ marginBottom: '10px' }}
-                          required
-                        />
-                        <button
-                          type="submit"
-                          className="btn btn-primary"
-                          disabled={isSubmittingReview || !reviewForm.text.trim()}
-                        >
-                          {isSubmittingReview ? "Yuborilmoqda..." : "Sharh qoldirish"}
-                        </button>
-                      </form>
-                    ) : (
-                      <p>Sharh qoldirish uchun tizimga kiring.</p>
-                    )}
-                  </>
+              <div className="pd-maker-links">
+                {makerId && <Link to={`/craftsmen/${makerId}`}>Ustaning do'koni</Link>}
+                <button type="button" onClick={openMessage}>Xabar yozish</button>
+                {maker.telegram && (
+                  <a href={`https://t.me/${maker.telegram}`} target="_blank" rel="noreferrer"><Send size={13} aria-hidden="true" /> Telegram</a>
                 )}
               </div>
             </div>
           )}
-        </div>
+
+          <ul className="pd-assure">
+            <li><ShieldCheck size={17} aria-hidden="true" /> Haqiqiylik sertifikati bilan</li>
+            <li><Truck size={17} aria-hidden="true" /> O'zbekiston bo'ylab yetkazib berish</li>
+            <li><RotateCcw size={17} aria-hidden="true" /> 14 kun ichida qaytarish</li>
+          </ul>
+        </aside>
       </div>
 
-      {/* ── Related ── */}
+      {/* ── About and reviews: read in full, no tabs to hunt through ── */}
+      <div className="container pd-more">
+        <section className="pd-about">
+          <h2>Buyum haqida</h2>
+          {product.description
+            ? <p className="pd-desc">{product.description}</p>
+            : <p className="pd-desc pd-muted">Usta hali tavsif yozmagan. Savolingizni xabarda bering.</p>}
+          {product.careInstructions && <p className="pd-desc"><strong>Parvarish:</strong> {product.careInstructions}</p>}
+          {facts.length > 0 && (
+            <dl className="pd-facts">
+              {facts.map(([k, v]) => (
+                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+              ))}
+            </dl>
+          )}
+        </section>
+
+        <section className="pd-reviews" id="sharhlar">
+          <div className="pd-reviews-head">
+            <h2>Sharhlar</h2>
+            {reviews.length > 0 && (
+              <p className="pd-score">
+                <strong>{rating.toFixed(1)}</strong>
+                <span className="pd-stars" aria-hidden="true">{stars(rating, 16)}</span>
+                <span>{product.reviewCount} ta sharh</span>
+              </p>
+            )}
+          </div>
+
+          {reviews.length === 0 ? (
+            <p className="pd-muted">Bu buyumga hali sharh yozilmagan. Sotib olgan bo'lsangiz, birinchi bo'lib fikr qoldiring.</p>
+          ) : (
+            <ul className="pd-review-list">
+              {reviews.map((r, i) => (
+                <li key={r._id || r.id || i} className="pd-review">
+                  <div className="pd-review-head">
+                    <span className="pd-review-avatar" aria-hidden="true">{(r.author || r.name || '?')[0]}</span>
+                    <strong>{r.author}</strong>
+                    <span className="pd-stars pd-stars-sm" aria-label={`${r.rating} / 5`}>{stars(r.rating, 12)}</span>
+                    {r.createdAt && <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleDateString('uz-UZ')}</time>}
+                  </div>
+                  <p>{r.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="pd-review-form">
+            {user && reviews.some((r) => r.author === user.name || r.userId === user.id) ? (
+              <p className="pd-muted">Siz bu buyumga sharh qoldirgansiz. Har bir buyumga bitta sharh yoziladi.</p>
+            ) : user ? (
+              <form onSubmit={handleReviewSubmit}>
+                <h3>Sharh yozish</h3>
+                <div className="pd-rate" role="radiogroup" aria-label="Baho">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      role="radio"
+                      aria-checked={reviewForm.rating === s}
+                      aria-label={`${s} yulduz`}
+                      className={s <= reviewForm.rating ? 'is-on' : ''}
+                      onClick={() => setReviewForm((prev) => ({ ...prev, rating: s }))}
+                    >
+                      <Star size={22} fill={s <= reviewForm.rating ? 'currentColor' : 'none'} />
+                    </button>
+                  ))}
+                </div>
+                <label className="visually-hidden" htmlFor="pd-review-text">Sharh matni</label>
+                <textarea
+                  id="pd-review-text"
+                  className="form-input"
+                  placeholder="Buyum sizga qanday keldi? Sifati, o'lchami, yetkazib berish haqida yozing."
+                  rows={4}
+                  value={reviewForm.text}
+                  onChange={(e) => setReviewForm((prev) => ({ ...prev, text: e.target.value }))}
+                  required
+                />
+                <button type="submit" className="btn btn-primary" disabled={isSubmittingReview || !reviewForm.text.trim()}>
+                  {isSubmittingReview ? 'Yuborilmoqda…' : 'Sharhni yuborish'}
+                </button>
+              </form>
+            ) : (
+              <p className="pd-muted">
+                Sharh yozish uchun <Link to={`/auth/login?redirect=${encodeURIComponent(location.pathname)}`}>hisobingizga kiring</Link>.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
+
       {related.length > 0 && (
-        <div className="container pd-related">
-          <h2>O'xshash mahsulotlar</h2>
+        <section className="container pd-related">
+          <h2>Shu hunardan yana</h2>
           <div className="products-grid">
             {related.map((p) => <ProductCard key={p._id || p.id} product={p} />)}
           </div>
-        </div>
+        </section>
       )}
-      {/* Mobile Sticky Action Bar */}
-      <div className="pd-mobile-sticky-bar">
-        <button
-          className={`pd-msb-wish-btn ${wished ? 'active' : ''}`}
-          onClick={handleWishlist}
-          aria-label="Sevimlilarga qo'shish"
-        >
-          <Heart size={20} fill={wished ? "#ef4444" : "none"} color={wished ? "#ef4444" : "currentColor"} />
-        </button>
-        {product.inStock > 0 ? (
-          <div className="pd-msb-actions">
-            <button className="btn btn-primary pd-msb-action-btn" onClick={handleAddToCart}>
-              <ShoppingCart size={17} /> Savatga
-            </button>
-            <button className="btn btn-secondary pd-msb-action-btn" onClick={handleBuyNow}>
-              <Zap size={17} /> Hozir sotib ol
-            </button>
-          </div>
+
+      {/* Mobile: the price and the main action stay within reach */}
+      <div className="pd-bar">
+        <div className="pd-bar-price">
+          <span>{formatSum(product.price)}</span>
+          {!inStock && <small>Sotuvda yo'q</small>}
+        </div>
+        {inStock ? (
+          <button type="button" className="btn btn-primary pd-bar-btn" onClick={handleAddToCart}>
+            <ShoppingCart size={17} aria-hidden="true" /> Savatga
+          </button>
         ) : (
-          <div className="pd-msb-actions" style={{ flex: 1 }}>
-            <button className="btn btn-secondary pd-msb-action-btn" disabled style={{ width: '100%', cursor: 'not-allowed' }}>
-              Sotuvda qolmagan
-            </button>
-          </div>
+          <button type="button" className="btn btn-primary pd-bar-btn" onClick={openMessage}>
+            <MessageCircle size={17} aria-hidden="true" /> Buyurtma
+          </button>
         )}
       </div>
 
-      {/* Message Modal */}
       {showMessageModal && (
         <Modal
           size="sm"
           title="Ustaga xabar"
-          description={`${product.craftsman?.shopName || product.craftsman?.name || 'Usta'} sizga shu yerda javob beradi. Javobni profilingizdagi Xabarlar bo'limida ko'rasiz.`}
+          description={`${makerName || 'Usta'} sizga shu yerda javob beradi. Javobni profilingizdagi Xabarlar bo'limida ko'rasiz.`}
           onClose={() => setShowMessageModal(false)}
           busy={isSendingMessage}
           footer={(
@@ -654,7 +587,7 @@ export default function ProductDetailPage() {
               maxLength={1000}
               placeholder="Masalan: buyurtma qancha vaqtda tayyor bo'ladi? O'lchamini o'zgartirish mumkinmi?"
               value={messageText}
-              onChange={e => setMessageText(e.target.value)}
+              onChange={(e) => setMessageText(e.target.value)}
               required
             />
             <p className="modal-hint">{messageText.length}/1000</p>

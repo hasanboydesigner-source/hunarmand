@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../store/useStore';
-import { toast } from 'react-toastify';
-import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin, CheckCircle2 } from 'lucide-react';
+import { toast } from '../motion/toast';
+import { Eye, EyeOff, Mail, Lock, User, Phone, MapPin } from 'lucide-react';
 import { FiUser } from 'react-icons/fi';
 import { GiPaintedPottery } from 'react-icons/gi';
 import axios from 'axios';
@@ -127,20 +127,16 @@ export default function AuthPage() {
   return (
     <div className="auth-page page-with-header">
       <div className="auth-layout">
+        {/* A master's piece in a carved niche: the same mehrob as the home page */}
         <aside className="auth-visual" aria-hidden="true">
-          <div className="auth-visual-bg">
-            <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=900&q=75" alt="" />
-            <div className="auth-visual-overlay" />
-          </div>
-          <div className="auth-visual-content">
-            <h2>{t('auth.title_visual')}</h2>
+          <figure className="auth-arch ravoq">
+            <img src="https://holiday-golightly.com/wp-content/uploads/2023/08/DSC0207-1024x683.jpg" alt="" />
+          </figure>
+          <div className="auth-visual-copy">
+            <p className="auth-visual-title">{t('auth.title_visual')}</p>
             <p>{t('auth.desc_visual')}</p>
-            <ul className="auth-features">
-              {[t('auth.feat1'), t('auth.feat2'), t('auth.feat3'), t('auth.feat4')].map((f) => (
-                <li key={f} className="auth-feature-item"><CheckCircle2 size={16} /> <span>{f}</span></li>
-              ))}
-            </ul>
           </div>
+          <div className="abr-band" />
         </aside>
 
         <div className="auth-form-panel">

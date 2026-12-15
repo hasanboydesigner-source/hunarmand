@@ -10,6 +10,7 @@ import AdminOrders from '../components/admin/AdminOrders';
 import AdminCraftsmen from '../components/admin/AdminCraftsmen';
 import AdminUsers from '../components/admin/AdminUsersList';
 import { EmptyState } from '../components/admin/AdminUI';
+import Loader from '../components/Loader';
 import './Admin.css';
 
 const SECTIONS = [
@@ -90,7 +91,7 @@ export default function AdminPage() {
             action={<button type="button" className="btn btn-primary" onClick={data.reload}>Qayta yuklash</button>}
           />
         ) : data.status === 'loading' && data.users.length === 0 ? (
-          <div className="adm-loading" role="status">Yuklanmoqda…</div>
+          <div className="adm-loading"><Loader showLabel label="Ma'lumotlar yuklanmoqda" /></div>
         ) : (
           <>
             {active === 'overview' && <AdminOverview data={data} badges={badges} go={go} />}
